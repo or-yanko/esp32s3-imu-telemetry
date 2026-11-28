@@ -1,110 +1,177 @@
-# ESP32-S3 Real-Time IMU Telemetry & Data Logger
+# ESP32-S3 Real-Time IMU Telemetry System
 
-A deterministic, multi-core embedded telemetry and data-logging system built in C on the **ESP32-S3-WROOM** using **ESP-IDF (v5.4)** and **FreeRTOS**. 
+![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.x-E7352C?style=flat-square&logo=espressif&logoColor=white)
+![Target](https://img.shields.io/badge/Target-ESP32--S3-007ACC?style=flat-square)
+![Language](https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c&logoColor=black)
+![RTOS](https://img.shields.io/badge/RTOS-FreeRTOS-2E7D32?style=flat-square)
 
-Designed without high-level Arduino abstractions, this project focuses on low-level firmware engineering: datasheet-driven peripheral drivers, hardware-timed sampling, lock-free/synchronized inter-task buffering, binary framing with CRC-16 error detection, and host-side unit testing.
+A modular, register-level embedded telemetry system for the **ESP32-S3**, built from scratch using **ESP-IDF (v5+)** with zero third-party sensor or buffering libraries. The firmware samples 6-axis inertial data from an **MPU-6050 / MPU-6500** IMU over I2C, decouples acquisition from transmission via a custom circular buffer, and streams structured binary packets to a host machine.
 
 ---
 
-## Key Engineering Highlights
+## Table of Contents
 
-* **Datasheet-Driven Drivers (Bare I2C):** Custom C drivers written directly from component register maps (MPU6050 6-axis IMU and PCF8574T I2C I/O expander for LCD1602) with explicit error handling and burst-read transactions.
-* **Deterministic Sampling & Sensor Fusion:** Hardware timer-driven data acquisition at $200\text{ Hz}$ paired with a Complementary Filter for real-time Roll and Pitch estimation.
-* **Dual-Core FreeRTOS Architecture:** Explicit core affinity separating time-critical sensor acquisition (Core 1) from I/O-bound MicroSD binary logging and UART telemetry streaming (Core 0).
-* **Zero-Drop Memory Management:** Static memory allocation using a circular Ring Buffer and Double Buffering to decouple high-frequency sensor reads from variable-latency flash writes.
-* **Custom Binary Framing Protocol:** Fixed-size, 20-byte packed C structures transmitted over UART and logged to SD, protected by a bitwise **CRC-16-CCITT** checksum (see [`PROTOCOL.md`](PROTOCOL.md)).
-* **Host-Side Verification (`host_test/`):** Hardware-independent C test suite compiled natively with `clang` to validate protocol framing, struct alignment, and bit-error detection prior to target deployment.
+- [Project Goals & Philosophy](#project-goals--philosophy)
+- [System Architecture](#system-architecture)
+- [Repository Structure](#repository-structure)
+- [Key Technical Highlights](#key-technical-highlights)
+- [Hardware & Wiring](#hardware--wiring)
+- [Sensor Configuration & Register Summary](#sensor-configuration--register-summary)
+- [Getting Started](#getting-started)
+- [Sample Serial Output](#sample-serial-output)
+- [Roadmap](#roadmap)
+
+---
+
+## Project Goals & Philosophy
+
+Rather than relying on high-level Arduino wrappers or pre-built sensor libraries, every core component in this repository is implemented from first principles directly against the hardware datasheets and ESP-IDF low-level drivers:
+
+- **Direct Hardware Control:** Full understanding of I2C transactions, register maps, bit-field configuration, and Big-Endian binary reconstruction.
+- **Deterministic Real-Time Pipeline:** Separating time-critical sensor sampling (`200 Hz`) from slower serial I/O using a Producer-Consumer architecture on FreeRTOS.
+- **Modular CMake Architecture:** Clean separation of concerns using independent ESP-IDF components (`mpu6050`, `ring_buffer`, `protocol`) with explicit dependency management.
 
 ---
 
 ## System Architecture
 
 ```text
-+-----------------------------------------------------------------------+
-|                           ESP32-S3-WROOM                              |
-|                                                                       |
-|  +-----------------------------+     +-----------------------------+  |
-|  |           CORE 1            |     |           CORE 0            |  |
-|  |     (Real-Time Domain)      |     |       (I/O & Comms)         |  |
-|  |                             |     |                             |  |
-|  |  [HW Timer @ 200 Hz]        |     |  [Storage Task]             |  |
-|  |          |                  |     |    |---> SD_MMC (Binary Log)|  |
-|  |          v                  |     |    |                        |  |
-|  |  [IMU Acquisition Task]     |     |  [Telemetry / CLI Task]     |  |
-|  |    |---> I2C Burst Read     |     |    |---> UART TX (Packets)  |  |
-|  |    |---> Sensor Fusion      |     |    |<--- UART RX (Commands) |  |
-|  |          |                  |     |                             |  |
-|  +----------|------------------+     +--------------^--------------+  |
-|             |                                       |                 |
-|             +--------> [ Thread-Safe Ring Buffer ] -+                 |
-+-----------------------------------------------------------------------+
++-----------------------+       I2C (400 kHz, 14-byte Burst Read)
+|  MPU-6050 / MPU-6500  | -------------------------------------------+
+|   (6-Axis IMU, 0x68)  |                                            |
++-----------------------+                                            v
+                                                          +---------------------+
+                                                          |   mpu6050 Driver    |
+                                                          | (Register-Level C)  |
+                                                          +----------+----------+
+                                                                     |
+                                                              Raw 6-Axis Sample
+                                                                 (200 Hz)
+                                                                     v
++-----------------------+      Binary Frames       +----------------------------+
+|     Host Machine      | <--- (UART / USB) ------ |   protocol + ring_buffer   |
+|  (Logger / Plotter)   |                          | (Decoupled TX & Framing)   |
++-----------------------+                          +----------------------------+
 ```
-
----
-
-## Hardware Pinout & Constraints
-
-Configured for the **Freenove ESP32-S3-WROOM** module (8MB/16MB Flash, 8MB Octal PSRAM):
-
-| Peripheral / Interface | Signal | ESP32-S3 GPIO | Notes |
-| :--- | :--- | :--- | :--- |
-| **I2C Bus (MPU6050 & LCD)** | `SDA` | `GPIO 4` | External/internal pull-ups, $400\text{ kHz}$ Fast Mode |
-| **I2C Bus (MPU6050 & LCD)** | `SCL` | `GPIO 5` | Shared bus (`0x68` IMU, `0x27` LCD) |
-| **IMU Interrupt** | `INT` | `GPIO 6` | Data-ready hardware interrupt |
-| **MicroSD (SD_MMC 1-bit)** | `CMD` | `GPIO 38` | Dedicated onboard SD slot pin |
-| **MicroSD (SD_MMC 1-bit)** | `CLK` | `GPIO 39` | Dedicated onboard SD slot pin |
-| **MicroSD (SD_MMC 1-bit)** | `D0` | `GPIO 40` | Dedicated onboard SD slot pin |
-| **Status Indicator** | `LED` | `GPIO 2` | Onboard status LED |
-| *Reserved (Do Not Use)* | *PSRAM* | `GPIO 35-37` | Reserved internally for OPI PSRAM |
 
 ---
 
 ## Repository Structure
 
 ```text
-esp32s3-imu-telemetry/
-├── README.md               # Project overview and architecture
-├── PROTOCOL.md             # Binary framing & CRC-16 specification
-├── host_test/              # Native macOS/Linux unit tests (clang)
-│   ├── protocol.h          # Packed telemetry packet definitions
-│   ├── protocol.c          # CRC-16-CCITT and framing implementation
-│   └── test_main.c         # Unit test runner
-├── main/                   # ESP-IDF application entry & RTOS tasks (Planned)
-└── components/             # Modular C drivers & middleware (Planned)
-    ├── mpu6050/            # Custom I2C driver for MPU6050
-    ├── lcd1602/            # Custom I2C driver for PCF8574T + HD44780
-    ├── ring_buffer/        # Static circular buffer
-    └── storage/            # SD_MMC binary file logger
+.
+├── CMakeLists.txt                  # Top-level ESP-IDF project configuration
+├── README.md                       # Main project documentation
+├── main/
+│   ├── CMakeLists.txt              # Component registration & explicit REQUIRES
+│   └── main.c                      # Application entry point & FreeRTOS tasks
+└── components/
+    ├── mpu6050/                    # Custom register-level I2C IMU driver
+    │   ├── CMakeLists.txt
+    │   ├── mpu6050.h               # Public API, handles, data structs & constants
+    │   ├── mpu6050.c               # I2C bus init, burst read, bitwise parsing
+    │   └── README.md               # Driver-specific technical documentation
+    ├── ring_buffer/                # Circular buffer for producer-consumer decoupling
+    │   ├── CMakeLists.txt
+    │   ├── ring_buffer.h
+    │   └── ring_buffer.c
+    └── protocol/                   # Binary packet framing & serialization layer
+        ├── CMakeLists.txt
+        ├── protocol.h
+        └── protocol.c
 ```
 
 ---
 
-## Build & Host-Side Testing
+## Key Technical Highlights
 
-### Running Host-Side Unit Tests (No Hardware Required)
-The protocol and signal-processing modules are written in standard C11 and can be compiled and verified directly on the host machine:
+### 1. Custom Register-Level I2C Driver (`components/mpu6050`)
+- Built on the modern ESP-IDF v5 `driver/i2c_master.h` API (`i2c_new_master_bus`, `i2c_master_transmit_receive`).
+- **Dual-Silicon Verification:** Reads the `WHO_AM_I` (`0x75`) register at boot and validates both genuine **MPU-6050 (`0x68`)** and **MPU-6500 (`0x70`)** silicon commonly found on GY-521 modules.
+- **14-Byte Burst Read (`0x3B`–`0x48`):** Fetches all 3 accelerometer axes, internal temperature (skipped to avoid I2C restart overhead), and 3 gyroscope axes in a single atomic transaction, guaranteeing sample coherency across all 6 axes.
+- **Bitwise Reconstruction:** Reassembles Big-Endian sensor registers into signed 16-bit two's complement integers (`int16_t`) via `(raw[high] << 8) | raw[low]`.
+
+### 2. Circular Buffering (`components/ring_buffer`)
+- Decouples the high-priority `200 Hz` IMU sampling loop from UART/USB transmission jitter.
+- Prevents dropped frames during bursty serial writes without dynamic heap allocations (`malloc`/`free`) in the hot path.
+
+### 3. Binary Telemetry Framing (`components/protocol`)
+- Replaces slow ASCII `printf` formatting with compact, structured binary packets for deterministic bandwidth usage and reliable host-side parsing.
+
+---
+
+## Hardware & Wiring
+
+| GY-521 Module Pin | ESP32-S3 Pin | Function / Notes |
+| :--- | :--- | :--- |
+| `VCC` | `3V3` | 3.3V power supply (do not connect 5V to logic lines) |
+| `GND` | `GND` | Common ground reference |
+| `SDA` | `GPIO 8` | I2C Data line (`400 kHz` Fast Mode, internal pull-up enabled) |
+| `SCL` | `GPIO 9` | I2C Clock line (`400 kHz` Fast Mode, internal pull-up enabled) |
+| `AD0` | `GND` / NC | Pulls I2C address to `0x68` (pulling high sets `0x69`) |
+
+> **Hardware Note:** Many off-the-shelf GY-521 boards laser-marked as `MPU-6050` house an **MPU-6500** die internally (`WHO_AM_I = 0x70`). Because the register map (`0x3B`–`0x48`, `0x6B`, `0x19`–`0x1C`) and sensitivity scales are identical, this driver transparently supports both chips.
+
+---
+
+## Sensor Configuration & Register Summary
+
+| Register | Address | Value / Setting | Description |
+| :--- | :--- | :--- | :--- |
+| `PWR_MGMT_1` | `0x6B` | `0x00` | Wakes the sensor from default sleep mode |
+| `SMPLRT_DIV` | `0x19` | `200 Hz` target | Configures internal sample rate divider |
+| `GYRO_CONFIG` | `0x1B` | $\pm 250^\circ/\text{s}$ | Sensitivity: $131\text{ LSB}/(^\circ/\text{s})$ |
+| `ACCEL_CONFIG` | `0x1C` | $\pm 2g$ | Sensitivity: $16384\text{ LSB}/g$ |
+| `ACCEL_XOUT_H` | `0x3B` | Burst Read (14B) | Start address for 6-axis raw data acquisition |
+| `WHO_AM_I` | `0x75` | `0x68` / `0x70` | Read-only silicon ID verification |
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **ESP-IDF v5.0+** installed and exported in your shell environment.
+- **ESP32-S3** development board connected via USB.
+- **MPU-6050 / MPU-6500 (GY-521)** wired according to the table above.
+
+### Build, Flash & Monitor
+
+Run the following commands from the project root directory:
 
 ```bash
-cd host_test
-clang -std=c11 -Wall -Wextra protocol.c test_main.c -o test_protocol
-./test_protocol
-```
-
-### Target Firmware Build (ESP-IDF v5.4)
-```bash
+# 1. Set the target chip (required once per clean build)
 idf.py set-target esp32s3
-idf.py build
-idf.py -p /dev/cu.wchusbserial* flash monitor
+
+# 2. Compile, flash to the board, and open the serial monitor
+idf.py build flash monitor
+```
+
+Press `Ctrl + ]` to exit the serial monitor.
+
+---
+
+## Sample Serial Output
+
+When stationary, the vector magnitude of the accelerometer axes equals approximately $1g$ ($\sqrt{a_x^2 + a_y^2 + a_z^2} \approx 16384$):
+
+```text
+I (288) MAIN: MPU-6050 ready
+ACC: -11588 -10240  -5176 | GYRO:   -738    236    -40
+ACC: -11636 -10208  -5088 | GYRO:   -755    246    -44
+ACC: -11708 -10276  -5116 | GYRO:   -749    241    -42
 ```
 
 ---
 
-## Development Roadmap
+## Roadmap
 
-- [x] Repository setup and binary telemetry packet header (`protocol.h`)
-- [ ] CRC-16-CCITT implementation and host-side unit test verification
-- [ ] Static Ring Buffer implementation and stress testing
-- [ ] Complementary Filter orientation math module
-- [ ] ESP-IDF project configuration (`esp32s3`, OPI PSRAM, `SD_MMC`)
-- [ ] Bare-metal I2C driver for MPU6050 (`WHO_AM_I`, calibration, burst reads)
-- [ ] Dual-core FreeRTOS task orchestration, SD logging, and UART CLI
+- [x] Modular `ring_buffer` and `protocol` ESP-IDF components
+- [x] Custom register-level `mpu6050` I2C driver (`init`, `read_raw`, 14-byte burst read)
+- [x] Dual-chip `WHO_AM_I` support (`0x68` MPU-6050 & `0x70` MPU-6500)
+- [x] Live hardware verification on ESP32-S3
+- [ ] Startup zero-rate offset calibration (`mpu6050_calibrate`)
+- [ ] Physical unit conversion ($g$ and $\text{deg/s}$)
+- [ ] Resource cleanup API (`mpu6050_deinit`)
+- [ ] Deterministic `200 Hz` FreeRTOS Producer task feeding `ring_buffer`
+- [ ] Consumer task framing and streaming binary packets via `protocol`
+- [ ] Host-side Python receiver for real-time plotting and CSV logging
