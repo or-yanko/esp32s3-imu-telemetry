@@ -1,4 +1,5 @@
 #include "mpu6050.h"
+#include "esp_log.h"
 
 // MPU-6050 register addresses
 #define REG_SMPLRT_DIV 0x19
@@ -48,13 +49,13 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     if (ret != ESP_OK)
         return ret;
 
-    // verify chip ID (WHO_AM_I should return 0x68)
+    // verify chip ID (0x68 for MPU-6050, 0x70 for MPU-6500)
     uint8_t who_reg = REG_WHO_AM_I;
     uint8_t who_val = 0;
     ret = i2c_master_transmit_receive(sensor->dev_handle, &who_reg, 1, &who_val, 1, I2C_TIMEOUT_MS);
     if (ret != ESP_OK)
         return ret;
-    if (who_val != MPU6050_WHO_AM_I_VAL)
+    if (who_val != MPU6050_WHO_AM_I_VAL && who_val != MPU6500_WHO_AM_I_VAL)
         return ESP_ERR_INVALID_RESPONSE;
 
     // wake up sensor (starts in sleep mode by default)
