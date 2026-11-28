@@ -1,13 +1,8 @@
 #ifndef RING_BUFFER_H
-
 #define RING_BUFFER_H
-
 #include <stdint.h>
-
 #include <stddef.h>
-
 #include <stdbool.h>
-
 #include "protocol.h"
 
 /* Static capacity: 64 packets * 20 bytes = 1,280 bytes in RAM */
@@ -17,9 +12,7 @@
 typedef struct
 {
     TelemetryPacket buffer[RING_BUFFER_CAPACITY];
-
-    size_t head; /* Write index */
-
+    size_t head;  /* Write index */
     size_t tail;  /* Read index */
     size_t count; /* Current number of stored packets */
 } RingBuffer;
