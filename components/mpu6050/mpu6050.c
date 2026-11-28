@@ -1,0 +1,107 @@
+#include "mpu6050.h"
+
+// MPU-6050 register addresses
+#define REG_SMPLRT_DIV 0x19
+#define REG_CONFIG 0x1A
+#define REG_GYRO_CONFIG 0x1B
+#define REG_ACCEL_CONFIG 0x1C
+#define REG_ACCEL_XOUT_H 0x3B
+#define REG_PWR_MGMT_1 0x6B
+#define REG_WHO_AM_I 0x75
+
+#define I2C_TIMEOUT_MS 100
+
+// write 1 byte to a sensor register
+static esp_err_t write_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t val)
+{
+    uint8_t buf[2] = {reg, val};
+    return i2c_master_transmit(dev, buf, sizeof(buf), I2C_TIMEOUT_MS);
+}
+
+esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
+{
+    if (sensor == NULL)
+        return ESP_ERR_INVALID_ARG;
+
+    // setup I2C master bus
+    i2c_master_bus_config_t bus_cfg = {
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .i2c_port = I2C_NUM_0,
+        .scl_io_num = scl_gpio,
+        .sda_io_num = sda_gpio,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true,
+    };
+
+    esp_err_t ret = i2c_new_master_bus(&bus_cfg, &sensor->bus_handle);
+    if (ret != ESP_OK)
+        return ret;
+
+    // add MPU-6050 at 400kHz
+    i2c_device_config_t dev_cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = MPU6050_I2C_ADDR,
+        .scl_speed_hz = 400000,
+    };
+
+    ret = i2c_master_bus_add_device(sensor->bus_handle, &dev_cfg, &sensor->dev_handle);
+    if (ret != ESP_OK)
+        return ret;
+
+    // verify chip ID (WHO_AM_I should return 0x68)
+    uint8_t who_reg = REG_WHO_AM_I;
+    uint8_t who_val = 0;
+    ret = i2c_master_transmit_receive(sensor->dev_handle, &who_reg, 1, &who_val, 1, I2C_TIMEOUT_MS);
+    if (ret != ESP_OK)
+        return ret;
+    if (who_val != MPU6050_WHO_AM_I_VAL)
+        return ESP_ERR_INVALID_RESPONSE;
+
+    // wake up sensor (starts in sleep mode by default)
+    ret = write_reg(sensor->dev_handle, REG_PWR_MGMT_1, 0x00);
+    if (ret != ESP_OK)
+        return ret;
+
+    // DLPF = 2 (94Hz bandwidth, sets gyro base clock to 1kHz)
+    ret = write_reg(sensor->dev_handle, REG_CONFIG, 0x02);
+    if (ret != ESP_OK)
+        return ret;
+
+    // sample rate = 1kHz / (1 + 4) = 200Hz
+    ret = write_reg(sensor->dev_handle, REG_SMPLRT_DIV, 0x04);
+    if (ret != ESP_OK)
+        return ret;
+
+    // set full scale: gyro +-250 deg/s, accel +-2g
+    ret = write_reg(sensor->dev_handle, REG_GYRO_CONFIG, 0x00);
+    if (ret != ESP_OK)
+        return ret;
+
+    return write_reg(sensor->dev_handle, REG_ACCEL_CONFIG, 0x00);
+}
+
+esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
+{
+    if (sensor == NULL || data == NULL)
+        return ESP_ERR_INVALID_ARG;
+
+    // start reading from ACCEL_XOUT_H (0x3B), 14 bytes total
+    uint8_t start_reg = REG_ACCEL_XOUT_H;
+    uint8_t raw[14] = {0};
+
+    esp_err_t ret = i2c_master_transmit_receive(
+        sensor->dev_handle, &start_reg, 1, raw, sizeof(raw), I2C_TIMEOUT_MS);
+    if (ret != ESP_OK)
+        return ret;
+
+    // combine high and low bytes (big-endian) into signed 16-bit ints
+    data->accel_x = (int16_t)((raw[0] << 8) | raw[1]);
+    data->accel_y = (int16_t)((raw[2] << 8) | raw[3]);
+    data->accel_z = (int16_t)((raw[4] << 8) | raw[5]);
+    // raw[6..7] is not used :)
+    data->gyro_x = (int16_t)((raw[8] << 8) | raw[9]);
+    data->gyro_y = (int16_t)((raw[10] << 8) | raw[11]);
+    data->gyro_z = (int16_t)((raw[12] << 8) | raw[13]);
+
+    return ESP_OK;
+}
