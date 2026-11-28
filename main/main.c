@@ -1,21 +1,42 @@
 #include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "esp_log.h"
-#include "protocol.h"
-#include "ring_buffer.h"
+#include "mpu6050.h"
 
-static const char *TAG = "TELEMETRY_MAIN";
+#define SDA_GPIO 8
+#define SCL_GPIO 9
+
+static const char *TAG = "MAIN";
 
 void app_main(void)
 {
-    RingBuffer rb;
-    rb_init(&rb);
+    mpu6050_handle_t imu = {0};
+    mpu6050_raw_data_t data = {0};
 
-    TelemetryPacket pkt;
-    build_packet(&pkt, 0, 0, 0, 16384, 0, 0, 0);
-
-    if (rb_push(&rb, &pkt) && verify_packet(&pkt))
+    // init
+    esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
+    if (ret != ESP_OK)
     {
-        ESP_LOGI(TAG, "System initialized. Packet size: %u bytes, CRC: 0x%04X",
-                 (unsigned int)sizeof(TelemetryPacket), pkt.crc);
+        ESP_LOGE(TAG, "MPU-6050 init failed: %s", esp_err_to_name(ret));
+        return;
+    }
+    ESP_LOGI(TAG, "MPU-6050 ready");
+
+    while (1)
+    {
+        ret = mpu6050_read_raw(&imu, &data);
+        if (ret == ESP_OK)
+        {
+            printf("ACC: %6d %6d %6d | GYRO: %6d %6d %6d\n",
+                   data.accel_x, data.accel_y, data.accel_z,
+                   data.gyro_x, data.gyro_y, data.gyro_z);
+        }
+        else
+        {
+            ESP_LOGW(TAG, "read failed: %s", esp_err_to_name(ret));
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
