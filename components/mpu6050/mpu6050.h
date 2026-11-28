@@ -1,0 +1,30 @@
+#ifndef MPU6050_H
+#define MPU6050_H
+
+#include <stdint.h>
+#include "esp_err.h"
+#include "driver/i2c_master.h"
+
+#define MPU6050_I2C_ADDR 0x68
+#define MPU6050_WHO_AM_I_VAL 0x68
+
+typedef struct
+{
+    int16_t accel_x;
+    int16_t accel_y;
+    int16_t accel_z;
+    int16_t gyro_x;
+    int16_t gyro_y;
+    int16_t gyro_z;
+} mpu6050_raw_data_t;
+
+typedef struct
+{
+    i2c_master_bus_handle_t bus_handle;
+    i2c_master_dev_handle_t dev_handle;
+} mpu6050_handle_t;
+
+esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
+esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
+
+#endif /* MPU6050_H */
