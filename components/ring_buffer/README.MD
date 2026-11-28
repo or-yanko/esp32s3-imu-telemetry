@@ -1,0 +1,108 @@
+# Ring Buffer Component (`components/ring_buffer`)
+
+A lightweight, fixed-size circular buffer (FIFO) written in C for **ESP-IDF**. Designed to decouple high-frequency sensor sampling (e.g., 200 Hz IMU reads) from slower asynchronous consumers such as serial/USB telemetry transmission, without dynamic memory allocation (`malloc`/`free`) during runtime.
+
+---
+
+## Features
+
+- **Constant-time operations**: $O(1)$ enqueue (`push`) and dequeue (`pop`) complexity.
+- **Zero dynamic allocation**: Operates over a statically or externally allocated memory buffer for deterministic embedded performance.
+- **Data decoupling**: Absorbs bursts of incoming sensor samples so the producer task never blocks waiting on serial transmission.
+- **Overflow protection**: Safely detects full and empty states to prevent silent memory corruption.
+
+---
+
+## How It Works
+
+The ring buffer maintains two indices (or pointers) over a contiguous array of fixed capacity:
+
+- **`head` (Write index)**: Points to the next slot where incoming data will be written.
+- **`tail` (Read index)**: Points to the oldest unread element to be consumed.
+- **Wrap-around**: When either index reaches the end of the array, it wraps back to `0` (via modulo arithmetic or bitmasking for power-of-two sizes).
+
+```text
+[  data  ][  data  ][  data  ][ empty  ][ empty  ]
+    ^                             ^
+   tail                          head
+  (read)                        (write)
+```
+
+---
+
+## API Reference
+
+> **Note:** Adjust the struct and function names below if your `ring_buffer.h` uses slightly different signatures.
+
+### Data Types
+
+```c
+typedef struct {
+    uint8_t *buffer;   // Pointer to backing storage array
+    size_t capacity;   // Maximum number of elements
+    size_t head;       // Write index
+    size_t tail;       // Read index
+    size_t count;      // Current number of stored elements
+} ring_buffer_t;
+```
+
+### Functions
+
+- **`void ring_buffer_init(ring_buffer_t *rb, uint8_t *storage, size_t capacity)`**
+  Initializes the ring buffer structure with the provided backing array and resets `head`, `tail`, and `count` to `0`.
+
+- **`bool ring_buffer_push(ring_buffer_t *rb, uint8_t item)`**
+  Writes a single element at `head` and advances the index. Returns `true` on success, or `false` if the buffer is full.
+
+- **`bool ring_buffer_pop(ring_buffer_t *rb, uint8_t *out_item)`**
+  Reads the oldest element from `tail` into `out_item` and advances the index. Returns `true` on success, or `false` if the buffer is empty.
+
+- **`bool ring_buffer_is_empty(const ring_buffer_t *rb)`**
+  Returns `true` if no unread elements are currently stored.
+
+- **`bool ring_buffer_is_full(const ring_buffer_t *rb)`**
+  Returns `true` if the buffer has reached its maximum capacity.
+
+- **`void ring_buffer_reset(ring_buffer_t *rb)`**
+  Clears the buffer by resetting `head`, `tail`, and `count` without zeroing the underlying memory.
+
+---
+
+## CMake Integration
+
+Add `ring_buffer` to the `REQUIRES` list in your component's `CMakeLists.txt` (for example, `main/CMakeLists.txt`):
+
+```cmake
+idf_component_register(SRCS "main.c"
+                       INCLUDE_DIRS "."
+                       REQUIRES protocol ring_buffer mpu6050)
+```
+
+---
+
+## Quick Usage Example
+
+```c
+#include <stdio.h>
+#include <stdint.h>
+#include "ring_buffer.h"
+
+#define RB_CAPACITY 64
+
+void example_usage(void) {
+    uint8_t storage[RB_CAPACITY];
+    ring_buffer_t rb;
+
+    ring_buffer_init(&rb, storage, RB_CAPACITY);
+
+    // Producer: push bytes into the buffer
+    ring_buffer_push(&rb, 0xAA);
+    ring_buffer_push(&rb, 0x55);
+
+    // Consumer: pop bytes in FIFO order
+    uint8_t byte = 0;
+    while (ring_buffer_pop(&rb, &byte)) {
+        printf("Read: 0x%02X\n", byte);
+    }
+}
+```
