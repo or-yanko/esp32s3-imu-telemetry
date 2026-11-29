@@ -5,7 +5,6 @@
 #define REG_SMPLRT_DIV 0x19
 
 #define REG_CONFIG 0x1A
-
 #define REG_GYRO_CONFIG 0x1B
 #define REG_ACCEL_CONFIG 0x1C
 #define REG_ACCEL_XOUT_H 0x3B
