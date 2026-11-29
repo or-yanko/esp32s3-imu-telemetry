@@ -11,7 +11,6 @@
 #define REG_ACCEL_CONFIG 0x1C
 
 #define REG_ACCEL_XOUT_H 0x3B
-
 #define REG_PWR_MGMT_1 0x6B
 #define REG_WHO_AM_I 0x75
 #define I2C_TIMEOUT_MS 100
