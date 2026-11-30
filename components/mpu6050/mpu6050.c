@@ -160,3 +160,7 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
 
         vTaskDelay(pdMS_TO_TICKS(5));
     }
+
+    sensor->accel_offset_x = (int16_t)(sum_ax / num_samples);
+    sensor->accel_offset_y = (int16_t)(sum_ay / num_samples);
+
