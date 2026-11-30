@@ -14,6 +14,9 @@
 
 #define I2C_TIMEOUT_MS 100
 
+#define ACCEL_SENSITIVITY_2G 16384.0f
+#define GYRO_SENSITIVITY_250DPS 131.0f
+
 // write 1 byte to a sensor register
 static esp_err_t write_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t val)
 {
