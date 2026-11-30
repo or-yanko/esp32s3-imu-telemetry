@@ -21,8 +21,19 @@ typedef struct
 
 typedef struct
 {
+    float accel_x;
+    float accel_y;
+    float accel_z;
+    float gyro_x;
+    float gyro_y;
+    float gyro_z;
+} mpu6050_data_t;
+
+typedef struct
+{
     i2c_master_bus_handle_t bus_handle;
     i2c_master_dev_handle_t dev_handle;
+
 } mpu6050_handle_t;
 
 esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
