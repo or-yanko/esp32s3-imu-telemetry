@@ -135,3 +135,8 @@ esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor)
 
     return ESP_OK;
 }
+esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
+{
+    if (sensor == NULL || num_samples == 0)
+        return ESP_ERR_INVALID_ARG;
+    }
