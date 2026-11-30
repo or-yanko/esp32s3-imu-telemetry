@@ -181,5 +181,10 @@ esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *
 {
     if (sensor == NULL || data == NULL)
         return ESP_ERR_INVALID_ARG;
+
+    mpu6050_raw_data_t raw = {0};
+    esp_err_t ret = mpu6050_read_raw(sensor, &raw);
+    if (ret != ESP_OK)
+        return ret;
 }
 }
