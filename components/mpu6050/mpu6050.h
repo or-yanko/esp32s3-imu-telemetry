@@ -33,7 +33,12 @@ typedef struct
 {
     i2c_master_bus_handle_t bus_handle;
     i2c_master_dev_handle_t dev_handle;
-
+    int16_t accel_offset_x;
+    int16_t accel_offset_y;
+    int16_t accel_offset_z;
+    int16_t gyro_offset_x;
+    int16_t gyro_offset_y;
+    int16_t gyro_offset_z;
 } mpu6050_handle_t;
 
 esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
