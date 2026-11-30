@@ -169,3 +169,10 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
         sensor->accel_offset_z = (int16_t)(avg_az - 16384);
     else
         sensor->accel_offset_z = (int16_t)(avg_az + 16384);
+
+    sensor->gyro_offset_x = (int16_t)(sum_gx / num_samples);
+    sensor->gyro_offset_y = (int16_t)(sum_gy / num_samples);
+    sensor->gyro_offset_z = (int16_t)(sum_gz / num_samples);
+
+    return ESP_OK;
+}
