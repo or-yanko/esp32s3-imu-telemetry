@@ -125,3 +125,13 @@ esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor)
         sensor->dev_handle = NULL;
     }
 
+    if (sensor->bus_handle != NULL)
+    {
+        esp_err_t ret = i2c_del_master_bus(sensor->bus_handle);
+        if (ret != ESP_OK)
+            return ret;
+        sensor->bus_handle = NULL;
+    }
+
+    return ESP_OK;
+}
