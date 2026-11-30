@@ -143,4 +143,20 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
 
     int32_t sum_ax = 0, sum_ay = 0, sum_az = 0;
     int32_t sum_gx = 0, sum_gy = 0, sum_gz = 0;
+    mpu6050_raw_data_t raw = {0};
+
+    for (uint16_t i = 0; i < num_samples; i++)
+    {
+        esp_err_t ret = mpu6050_read_raw(sensor, &raw);
+        if (ret != ESP_OK)
+            return ret;
+
+        sum_ax += raw.accel_x;
+        sum_ay += raw.accel_y;
+        sum_az += raw.accel_z;
+        sum_gx += raw.gyro_x;
+        sum_gy += raw.gyro_y;
+        sum_gz += raw.gyro_z;
+
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
