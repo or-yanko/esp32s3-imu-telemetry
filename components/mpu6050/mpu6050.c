@@ -164,3 +164,8 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
     sensor->accel_offset_x = (int16_t)(sum_ax / num_samples);
     sensor->accel_offset_y = (int16_t)(sum_ay / num_samples);
 
+    int32_t avg_az = sum_az / num_samples;
+    if (avg_az > 0)
+        sensor->accel_offset_z = (int16_t)(avg_az - 16384);
+    else
+        sensor->accel_offset_z = (int16_t)(avg_az + 16384);
