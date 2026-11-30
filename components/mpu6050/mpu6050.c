@@ -186,5 +186,14 @@ esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *
     esp_err_t ret = mpu6050_read_raw(sensor, &raw);
     if (ret != ESP_OK)
         return ret;
+
+    data->accel_x = (int16_t)(raw.accel_x - sensor->accel_offset_x);
+    data->accel_y = (int16_t)(raw.accel_y - sensor->accel_offset_y);
+    data->accel_z = (int16_t)(raw.accel_z - sensor->accel_offset_z);
+    data->gyro_x = (int16_t)(raw.gyro_x - sensor->gyro_offset_x);
+    data->gyro_y = (int16_t)(raw.gyro_y - sensor->gyro_offset_y);
+    data->gyro_z = (int16_t)(raw.gyro_z - sensor->gyro_offset_z);
+
+    return ESP_OK;
 }
 }
