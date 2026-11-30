@@ -204,4 +204,6 @@ esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data)
 
     mpu6050_raw_data_t cal = {0};
     esp_err_t ret = mpu6050_read_calibrated(sensor, &cal);
+    if (ret != ESP_OK)
+        return ret;
 }
