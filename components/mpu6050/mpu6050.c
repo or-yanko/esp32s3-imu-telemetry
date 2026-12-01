@@ -216,6 +216,7 @@ esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data)
     data->gyro_x = (float)cal.gyro_x / GYRO_SENSITIVITY_250DPS;
 
     data->gyro_y = (float)cal.gyro_y / GYRO_SENSITIVITY_250DPS;
+
     data->gyro_z = (float)cal.gyro_z / GYRO_SENSITIVITY_250DPS;
 
     return ESP_OK;
