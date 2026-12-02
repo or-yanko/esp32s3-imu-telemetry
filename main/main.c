@@ -29,6 +29,7 @@ void app_main(void)
         if (ret == ESP_OK)
         {
             printf("ACC: %6d %6d %6d | GYRO: %6d %6d %6d\n",
+
                    data.accel_x, data.accel_y, data.accel_z,
 
                    data.gyro_x, data.gyro_y, data.gyro_z);
