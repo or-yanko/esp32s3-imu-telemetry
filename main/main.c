@@ -12,7 +12,6 @@ static const char *TAG = "MAIN";
 void app_main(void)
 {
     mpu6050_handle_t imu = {0};
-
     mpu6050_raw_data_t data = {0};
 
     // init
