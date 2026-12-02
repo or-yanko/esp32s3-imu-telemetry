@@ -3,7 +3,6 @@
 #include "freertos/task.h"
 
 #include "esp_log.h"
-
 #include "mpu6050.h"
 
 #define SDA_GPIO 8
