@@ -32,12 +32,10 @@ void app_main(void)
             printf("ACC: %6d %6d %6d | GYRO: %6d %6d %6d\n",
 
                    data.accel_x, data.accel_y, data.accel_z,
-
                    data.gyro_x, data.gyro_y, data.gyro_z);
         }
         else
             ESP_LOGW(TAG, "read failed: %s", esp_err_to_name(ret));
-
         vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
