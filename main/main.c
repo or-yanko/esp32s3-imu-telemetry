@@ -9,7 +9,6 @@
 #include "mpu6050.h"
 
 #define SDA_GPIO 8
-
 #define SCL_GPIO 9
 
 static const char *TAG = "MAIN";
