@@ -1,11 +1,9 @@
 #include "mpu6050.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-
 #include "freertos/task.h"
 
 // MPU-6050 register addresses
-
 #define REG_SMPLRT_DIV 0x19
 #define REG_CONFIG 0x1A
 #define REG_GYRO_CONFIG 0x1B
