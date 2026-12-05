@@ -21,6 +21,7 @@ void app_main(void)
         ESP_LOGE(TAG, "MPU-6050 init failed: %s", esp_err_to_name(ret));
         return;
     }
+
     ESP_LOGI(TAG, "MPU-6050 ready");
 
     while (1)
