@@ -23,6 +23,7 @@ void app_main(void)
     }
 
     // calibrate
+    {
         ESP_LOGE(TAG, "Calibration failed: %s", esp_err_to_name(ret));
         mpu6050_deinit(&imu);
         return;
