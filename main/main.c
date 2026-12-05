@@ -23,6 +23,7 @@ void app_main(void)
     }
 
     // calibrate
+        return;
     }
     ESP_LOGI(TAG, "MPU-6050 ready");
 
