@@ -5,3 +5,4 @@ host_test/protocol_test
 /build
 sdkconfig
 sdkconfig.old
+.gitignore
