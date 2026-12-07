@@ -74,6 +74,16 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
  * @return ESP_OK on success, or an ESP-IDF error code on teardown failure.
  */
 esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor);
+
+/**
+ * @brief Estimate stationary zero-offset biases by averaging consecutive samples.
+ *
+ * @note Keep the sensor flat and motionless for the duration of the calibration.
+ *
+ * @param[in,out] sensor      Pointer to an initialized driver handle.
+ * @param[in]     num_samples Number of samples to average.
+ * @return ESP_OK on success, or an ESP-IDF error code if I2C reads fail.
+ */
 esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples);
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
 esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data);
