@@ -1,3 +1,8 @@
+/**
+ * @file ring_buffer.c
+ * @brief Fixed-capacity FIFO circular buffer implementation.
+ */
+
 #include "ring_buffer.h"
 #include <string.h>
 
