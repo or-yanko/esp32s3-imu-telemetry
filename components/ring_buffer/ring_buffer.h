@@ -1,9 +1,14 @@
+/**
+ * @file ring_buffer.h
+ * @brief Fixed-capacity FIFO circular buffer for TelemetryPacket frames.
+ */
+
 #ifndef RING_BUFFER_H
 #define RING_BUFFER_H
-#include <stdint.h>
-#include <stddef.h>
+
 #include <stdbool.h>
-#include "protocol.h"
+#include <stddef.h>
+#include <stdint.h>
 
 /* Static capacity: 64 packets * 20 bytes = 1,280 bytes in RAM */
 
