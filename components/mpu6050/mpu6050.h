@@ -32,6 +32,12 @@ typedef struct
  */
 typedef struct
 {
+    float accel_x; /* Acceleration along X-axis [g] */
+    float accel_y; /* Acceleration along Y-axis [g] */
+    float accel_z; /* Acceleration along Z-axis [g] */
+    float gyro_x;  /* Angular velocity around X-axis [deg/s] */
+    float gyro_y;  /* Angular velocity around Y-axis [deg/s] */
+    float gyro_z;  /* Angular velocity around Z-axis [deg/s] */
 } mpu6050_data_t;
 
 typedef struct
