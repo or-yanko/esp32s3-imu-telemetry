@@ -103,6 +103,14 @@ esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
  * @return ESP_OK on success, or an ESP-IDF error code on I2C transfer failure.
  */
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
+
+/**
+ * @brief Read calibrated measurements scaled to physical units (g and deg/s).
+ *
+ * @param[in]  sensor Pointer to an initialized driver handle.
+ * @param[out] data   Destination struct for scaled floating-point values.
+ * @return ESP_OK on success, or an ESP-IDF error code on I2C transfer failure.
+ */
 esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data);
 
 #endif /* MPU6050_H */
