@@ -36,9 +36,17 @@ typedef struct
  */
 void rb_init(RingBuffer *rb);
 
+/**
+ * @brief Copy a telemetry packet into the buffer at head.
+ *
+ * Drops the incoming packet without overwriting existing data if full.
+ *
+ * @param[in,out] rb  Pointer to an initialized ring buffer.
+ * @param[in]     pkt Packet to enqueue.
+ * @return true on success, false if full or if an argument is NULL.
+ */
 bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt);
 
-/* Copy the oldest packet from tail into out_pkt; returns false if empty or NULL */
 bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt);
 
 /* Return true if count == 0 */
