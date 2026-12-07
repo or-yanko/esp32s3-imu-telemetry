@@ -1,3 +1,8 @@
+/**
+ * @file mpu6050.h
+ * @brief ESP-IDF I2C driver and stationary calibration interface for the MPU-6050 IMU.
+ */
+
 #ifndef MPU6050_H
 #define MPU6050_H
 
