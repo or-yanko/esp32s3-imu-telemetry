@@ -59,4 +59,6 @@ bool rb_is_full(const RingBuffer *rb)
 {
     if (rb == NULL)
         return false;
+
+    return (rb->count >= RING_BUFFER_CAPACITY);
 }
