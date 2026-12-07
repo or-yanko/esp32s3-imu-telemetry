@@ -10,9 +10,6 @@
 #include "esp_err.h"
 #include "driver/i2c_master.h"
 
-#define MPU6050_I2C_ADDR 0x68
-#define MPU6050_WHO_AM_I_VAL 0x68
-#define MPU6500_WHO_AM_I_VAL 0x70
 
 typedef struct
 {
