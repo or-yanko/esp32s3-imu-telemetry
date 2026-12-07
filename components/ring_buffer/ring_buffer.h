@@ -47,9 +47,16 @@ void rb_init(RingBuffer *rb);
  */
 bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt);
 
+/**
+ * @brief Copy the oldest packet from tail into out_pkt and advance tail.
+ *
+ * @param[in,out] rb      Pointer to an initialized ring buffer.
+ * @param[out]    out_pkt Destination buffer for the dequeued packet.
+ * @return true on success, false if empty or if an argument is NULL.
+ */
 bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt);
 
-/* Return true if count == 0 */
+/**
 bool rb_is_empty(const RingBuffer *rb);
 
 /* Return true if count == RING_BUFFER_CAPACITY */
