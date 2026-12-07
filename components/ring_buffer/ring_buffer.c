@@ -17,14 +17,6 @@ void rb_init(RingBuffer *rb)
     rb->count = 0;
 }
 
-
-bool rb_is_full(const RingBuffer *rb)
-{
-    if (rb == NULL)
-        return false;
-    return (rb->count >= RING_BUFFER_CAPACITY);
-}
-
 bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt)
 {
     if (rb == NULL || pkt == NULL)
