@@ -40,6 +40,9 @@ typedef struct
     float gyro_z;  /* Angular velocity around Z-axis [deg/s] */
 } mpu6050_data_t;
 
+/**
+ * @brief Driver instance state, I2C handles, and stored zero-offset biases.
+ */
 typedef struct
 {
     i2c_master_bus_handle_t bus_handle;
