@@ -56,6 +56,15 @@ typedef struct
 } mpu6050_handle_t;
 
 /**
+ * @brief Initialize the I2C master bus, verify device ID, and wake the sensor.
+ *
+ * Configures full-scale ranges to +-2g (accelerometer) and +-250 deg/s (gyroscope).
+ *
+ * @param[out] sensor   Pointer to an uninitialized driver handle.
+ * @param[in]  sda_gpio GPIO number for I2C SDA.
+ * @param[in]  scl_gpio GPIO number for I2C SCL.
+ * @return ESP_OK on success, or an ESP-IDF error code if bus setup or WHO_AM_I check fails.
+ */
 esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
 esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
 esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor);
