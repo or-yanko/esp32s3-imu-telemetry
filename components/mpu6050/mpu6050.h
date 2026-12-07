@@ -27,6 +27,9 @@ typedef struct
     int16_t gyro_z;
 } mpu6050_raw_data_t;
 
+/**
+ * @brief Scaled physical IMU measurements.
+ */
 typedef struct
 {
     float accel_x;
