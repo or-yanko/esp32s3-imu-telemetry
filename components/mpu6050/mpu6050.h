@@ -14,6 +14,9 @@
 #define MPU6050_WHO_AM_I_VAL 0x68 /* Expected WHO_AM_I register value for MPU-6050 */
 #define MPU6500_WHO_AM_I_VAL 0x70 /* Compatible WHO_AM_I value on MPU-6500/9250 clones */
 
+/**
+ * @brief Signed 16-bit ADC counts for accelerometer and gyroscope axes.
+ */
 typedef struct
 {
     int16_t accel_x;
