@@ -21,8 +21,10 @@ bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt)
 {
     if (rb == NULL || pkt == NULL)
         return false;
+
     if (rb_is_full(rb))
         return false;
+
     rb->buffer[rb->head] = *pkt;
     rb->head = (rb->head + 1) % RING_BUFFER_CAPACITY;
     rb->count++;
@@ -34,6 +36,7 @@ bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt)
 {
     if (rb == NULL || out_pkt == NULL)
         return false;
+
     if (rb_is_empty(rb))
         return false;
 
