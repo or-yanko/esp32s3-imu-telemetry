@@ -49,4 +49,9 @@ bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt)
 
 bool rb_is_empty(const RingBuffer *rb)
 {
+    if (rb == NULL)
+        return true;
+
+    return (rb->count == 0);
+}
 }
