@@ -55,6 +55,7 @@ typedef struct
     int16_t gyro_offset_z;
 } mpu6050_handle_t;
 
+/**
 esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio);
 esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
 esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor);
