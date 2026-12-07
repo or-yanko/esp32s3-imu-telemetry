@@ -57,9 +57,13 @@ bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt);
 bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt);
 
 /**
+ * @brief Check whether the buffer contains no packets.
+ *
+ * @param[in] rb Pointer to the ring buffer instance.
+ * @return true if empty or NULL, false otherwise.
+ */
 bool rb_is_empty(const RingBuffer *rb);
 
-/* Return true if count == RING_BUFFER_CAPACITY */
 bool rb_is_full(const RingBuffer *rb);
 
 #endif
