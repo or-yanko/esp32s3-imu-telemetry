@@ -54,4 +54,9 @@ bool rb_is_empty(const RingBuffer *rb)
 
     return (rb->count == 0);
 }
+
+bool rb_is_full(const RingBuffer *rb)
+{
+    if (rb == NULL)
+        return false;
 }
