@@ -29,10 +29,13 @@ typedef struct
     size_t count; /* Current number of stored packets */
 } RingBuffer;
 
-/* Reset indices and packet counter to zero */
+/**
+ * @brief Zero buffer storage and reset read/write indices and packet count.
+ *
+ * @param[out] rb Pointer to the ring buffer instance (no-op if NULL).
+ */
 void rb_init(RingBuffer *rb);
 
-/* Copy a packet into the buffer at head; returns false if full or NULL */
 bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt);
 
 /* Copy the oldest packet from tail into out_pkt; returns false if empty or NULL */
