@@ -1,8 +1,25 @@
+# Protocol and buffer test outputs
 host_test/crc_test
 host_test/protocol.o
 host_test/ring_buffer_test
 host_test/protocol_test
-/build
-sdkconfig
+
+# ESP-IDF build artifacts and config backups
+build/
 sdkconfig.old
+sdkconfig
+
+managed_components/
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS and IDE metadata
+.DS_Store
+.vscode/
+
+# Git staff
 .gitignore
