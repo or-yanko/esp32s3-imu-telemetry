@@ -19,11 +19,13 @@
  * @brief Static FIFO ring buffer instance.
  *
  * @note Not internally thread-safe. Serialize concurrent access across
+ *       FreeRTOS tasks using an external mutex.
+ */
 typedef struct
 {
     TelemetryPacket buffer[RING_BUFFER_CAPACITY];
-    size_t head;  /* Write index */
-    size_t tail;  /* Read index */
+    size_t head;  /* Next write index */
+    size_t tail;  /* Next read index */
     size_t count; /* Current number of stored packets */
 } RingBuffer;
 
