@@ -32,12 +32,6 @@ typedef struct
  */
 typedef struct
 {
-    float accel_x;
-    float accel_y;
-    float accel_z;
-    float gyro_x;
-    float gyro_y;
-    float gyro_z;
 } mpu6050_data_t;
 
 typedef struct
