@@ -85,6 +85,14 @@ esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor);
  * @return ESP_OK on success, or an ESP-IDF error code if I2C reads fail.
  */
 esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples);
+
+/**
+ * @brief Read uncalibrated 16-bit ADC counts directly from sensor registers.
+ *
+ * @param[in]  sensor Pointer to an initialized driver handle.
+ * @param[out] data   Destination struct for raw accelerometer and gyroscope counts.
+ * @return ESP_OK on success, or an ESP-IDF error code on I2C transfer failure.
+ */
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data);
 esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data);
 
