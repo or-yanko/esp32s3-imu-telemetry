@@ -64,6 +64,12 @@ bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt);
  */
 bool rb_is_empty(const RingBuffer *rb);
 
+/**
+ * @brief Check whether the buffer has reached RING_BUFFER_CAPACITY.
+ *
+ * @param[in] rb Pointer to the ring buffer instance.
+ * @return true if full, false otherwise.
+ */
 bool rb_is_full(const RingBuffer *rb);
 
-#endif
+#endif /* RING_BUFFER_H */
