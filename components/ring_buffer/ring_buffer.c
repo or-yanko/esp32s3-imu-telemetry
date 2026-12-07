@@ -17,11 +17,6 @@ void rb_init(RingBuffer *rb)
     rb->count = 0;
 }
 
-{
-    if (rb == NULL)
-        return true;
-    return (rb->count == 0);
-}
 
 bool rb_is_full(const RingBuffer *rb)
 {
