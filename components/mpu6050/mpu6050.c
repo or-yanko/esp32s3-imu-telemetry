@@ -53,18 +53,20 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     if (ret != ESP_OK)
         return ret;
 
-    // add MPU-6050 at 400kHz
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = MPU6050_I2C_ADDR,
-        .scl_speed_hz = 400000,
+        .scl_speed_hz = I2C_BUS_FREQ_HZ,
     };
 
     ret = i2c_master_bus_add_device(sensor->bus_handle, &dev_cfg, &sensor->dev_handle);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
 
-    // verify chip ID (0x68 for MPU-6050, 0x70 for MPU-6500)
+    /* Verify device identity before modifying configuration registers */
     uint8_t who_reg = REG_WHO_AM_I;
     uint8_t who_val = 0;
     ret = i2c_master_transmit_receive(sensor->dev_handle, &who_reg, 1, &who_val, 1, I2C_TIMEOUT_MS);
