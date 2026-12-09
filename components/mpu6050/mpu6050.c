@@ -189,6 +189,10 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples) //==
     return ESP_OK;
 }
 
+esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
+{
+}
+
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
 {
     if (sensor == NULL || data == NULL)
@@ -227,4 +231,3 @@ esp_err_t mpu6050_read(mpu6050_handle_t *sensor, mpu6050_data_t *data)
     data->gyro_z = (float)cal.gyro_z / GYRO_SENSITIVITY_250DPS;
 
     return ESP_OK;
-}
