@@ -37,7 +37,9 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     if (sensor == NULL)
         return ESP_ERR_INVALID_ARG;
 
-    // setup I2C master bus
+    sensor->bus_handle = NULL;
+    sensor->dev_handle = NULL;
+
     i2c_master_bus_config_t bus_cfg = {
         .clk_source = I2C_CLK_SRC_DEFAULT,
         .i2c_port = I2C_NUM_0,
