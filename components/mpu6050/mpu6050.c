@@ -15,12 +15,17 @@
 #define REG_ACCEL_XOUT_H 0x3B
 #define REG_PWR_MGMT_1 0x6B
 #define REG_WHO_AM_I 0x75
+
+#define I2C_BUS_FREQ_HZ 400000
 #define I2C_TIMEOUT_MS 100
 
+#define ACCEL_1G_RAW_COUNTS 16384
 #define ACCEL_SENSITIVITY_2G 16384.0f
 #define GYRO_SENSITIVITY_250DPS 131.0f
 
-// write 1 byte to a sensor register
+/**
+ * @brief Write a single byte to an MPU-6050 configuration register.
+ */
 static esp_err_t write_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t val)
 {
     uint8_t buf[2] = {reg, val};
