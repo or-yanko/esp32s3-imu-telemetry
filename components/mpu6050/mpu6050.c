@@ -1,8 +1,9 @@
 /**
  * @file mpu6050.c
  * @brief I2C driver implementation and stationary calibration routines for the MPU-6050.
+ */
+
 #include "mpu6050.h"
-#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
