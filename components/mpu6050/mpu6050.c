@@ -7,7 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-// MPU-6050 register addresses
+/* MPU-6050 register map */
 #define REG_SMPLRT_DIV 0x19
 #define REG_CONFIG 0x1A
 #define REG_GYRO_CONFIG 0x1B
