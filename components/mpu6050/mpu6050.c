@@ -202,6 +202,17 @@ esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
         sensor->dev_handle, &start_reg, 1, raw, sizeof(raw), I2C_TIMEOUT_MS);
     if (ret != ESP_OK)
         return ret;
+
+    /* Sensor registers are big-endian */
+    data->accel_x = (int16_t)((raw[0] << 8) | raw[1]);
+    data->accel_y = (int16_t)((raw[2] << 8) | raw[3]);
+    data->accel_z = (int16_t)((raw[4] << 8) | raw[5]);
+    /* Bytes [6..7] contain internal die temperature (unused) */
+    data->gyro_x = (int16_t)((raw[8] << 8) | raw[9]);
+    data->gyro_y = (int16_t)((raw[10] << 8) | raw[11]);
+    data->gyro_z = (int16_t)((raw[12] << 8) | raw[13]);
+
+    return ESP_OK;
 }
 
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
