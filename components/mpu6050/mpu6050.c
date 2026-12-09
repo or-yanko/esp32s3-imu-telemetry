@@ -113,11 +113,10 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
         return ret;
     }
 
-    uint8_t raw[14] = {0};
-
-    esp_err_t ret = i2c_master_transmit_receive(
-        sensor->dev_handle, &start_reg, 1, raw, sizeof(raw), I2C_TIMEOUT_MS);
+    ret = write_reg(sensor->dev_handle, REG_ACCEL_CONFIG, 0x00);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
 
     // combine high and low bytes (big-endian) into signed 16-bit ints
