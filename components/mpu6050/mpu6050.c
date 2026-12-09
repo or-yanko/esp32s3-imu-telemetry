@@ -191,6 +191,17 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples) //==
 
 esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
 {
+    if (sensor == NULL || data == NULL)
+        return ESP_ERR_INVALID_ARG;
+
+    /* Burst-read 14 bytes starting at ACCEL_XOUT_H (0x3B) */
+    uint8_t start_reg = REG_ACCEL_XOUT_H;
+    uint8_t raw[14] = {0};
+
+    esp_err_t ret = i2c_master_transmit_receive(
+        sensor->dev_handle, &start_reg, 1, raw, sizeof(raw), I2C_TIMEOUT_MS);
+    if (ret != ESP_OK)
+        return ret;
 }
 
 esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
