@@ -71,8 +71,13 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     uint8_t who_val = 0;
     ret = i2c_master_transmit_receive(sensor->dev_handle, &who_reg, 1, &who_val, 1, I2C_TIMEOUT_MS);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
     if (who_val != MPU6050_WHO_AM_I_VAL && who_val != MPU6500_WHO_AM_I_VAL)
+    {
+        mpu6050_deinit(sensor);
         return ESP_ERR_INVALID_RESPONSE;
 
     // wake up sensor (starts in sleep mode by default)
