@@ -113,16 +113,6 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
         return ret;
     }
 
-    return write_reg(sensor->dev_handle, REG_ACCEL_CONFIG, 0x00);
-}
-
-esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)
-{
-    if (sensor == NULL || data == NULL)
-        return ESP_ERR_INVALID_ARG;
-
-    // start reading from ACCEL_XOUT_H (0x3B), 14 bytes total
-    uint8_t start_reg = REG_ACCEL_XOUT_H;
     uint8_t raw[14] = {0};
 
     esp_err_t ret = i2c_master_transmit_receive(
