@@ -79,11 +79,15 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     {
         mpu6050_deinit(sensor);
         return ESP_ERR_INVALID_RESPONSE;
+    }
 
-    // wake up sensor (starts in sleep mode by default)
+    /* Clear sleep bit (device powers up in sleep mode) */
     ret = write_reg(sensor->dev_handle, REG_PWR_MGMT_1, 0x00);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
 
     // DLPF = 2 (94Hz bandwidth, sets gyro base clock to 1kHz)
     ret = write_reg(sensor->dev_handle, REG_CONFIG, 0x02);
