@@ -147,7 +147,7 @@ esp_err_t mpu6050_deinit(mpu6050_handle_t *sensor)
     return ESP_OK;
 }
 
-esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
+esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples) //=========הלוח חייב להיות שטוח יש להוסיף תיקון =========
 {
     if (sensor == NULL || num_samples == 0)
         return ESP_ERR_INVALID_ARG;
@@ -175,11 +175,12 @@ esp_err_t mpu6050_calibrate(mpu6050_handle_t *sensor, uint16_t num_samples)
     sensor->accel_offset_x = (int16_t)(sum_ax / num_samples);
     sensor->accel_offset_y = (int16_t)(sum_ay / num_samples);
 
+    /* Preserve +-1g gravity vector along Z depending on board orientation */
     int32_t avg_az = sum_az / num_samples;
     if (avg_az > 0)
-        sensor->accel_offset_z = (int16_t)(avg_az - 16384);
+        sensor->accel_offset_z = (int16_t)(avg_az - ACCEL_1G_RAW_COUNTS);
     else
-        sensor->accel_offset_z = (int16_t)(avg_az + 16384);
+        sensor->accel_offset_z = (int16_t)(avg_az + ACCEL_1G_RAW_COUNTS);
 
     sensor->gyro_offset_x = (int16_t)(sum_gx / num_samples);
     sensor->gyro_offset_y = (int16_t)(sum_gy / num_samples);
