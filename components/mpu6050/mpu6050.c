@@ -118,15 +118,7 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     {
         mpu6050_deinit(sensor);
         return ret;
-
-    // combine high and low bytes (big-endian) into signed 16-bit ints
-    data->accel_x = (int16_t)((raw[0] << 8) | raw[1]);
-    data->accel_y = (int16_t)((raw[2] << 8) | raw[3]);
-    data->accel_z = (int16_t)((raw[4] << 8) | raw[5]);
-    // raw[6..7] is not used :)
-    data->gyro_x = (int16_t)((raw[8] << 8) | raw[9]);
-    data->gyro_y = (int16_t)((raw[10] << 8) | raw[11]);
-    data->gyro_z = (int16_t)((raw[12] << 8) | raw[13]);
+    }
 
     return ESP_OK;
 }
