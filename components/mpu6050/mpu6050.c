@@ -100,12 +100,18 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
     /* Internal output rate = 1 kHz / (1 + 4) = 200 Hz */
     ret = write_reg(sensor->dev_handle, REG_SMPLRT_DIV, 0x04);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
 
-    // set full scale: gyro +-250 deg/s, accel +-2g
+    /* Full-scale ranges: gyro +-250 deg/s, accel +-2g */
     ret = write_reg(sensor->dev_handle, REG_GYRO_CONFIG, 0x00);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
 
     return write_reg(sensor->dev_handle, REG_ACCEL_CONFIG, 0x00);
 }
