@@ -89,12 +89,15 @@ esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)
         return ret;
     }
 
-    // DLPF = 2 (94Hz bandwidth, sets gyro base clock to 1kHz)
+    /* DLPF = 2: 94 Hz accelerometer / 98 Hz gyro bandwidth, 1 kHz iREG_ACCEL_XOUT_Hnternal sample base */
     ret = write_reg(sensor->dev_handle, REG_CONFIG, 0x02);
     if (ret != ESP_OK)
+    {
+        mpu6050_deinit(sensor);
         return ret;
+    }
 
-    // sample rate = 1kHz / (1 + 4) = 200Hz
+    /* Internal output rate = 1 kHz / (1 + 4) = 200 Hz */
     ret = write_reg(sensor->dev_handle, REG_SMPLRT_DIV, 0x04);
     if (ret != ESP_OK)
         return ret;
