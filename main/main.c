@@ -34,11 +34,12 @@ static volatile uint32_t dropped_packets = 0;
  *
  * @param[in] arg Unused task parameter.
  */
+static void sensor_producer_task(void *arg)
 {
-    mpu6050_handle_t imu = {0};
-    mpu6050_data_t data = {0};
+    (void)arg;
+    mpu6050_raw_data_t cal = {0};
+    TelemetryPacket pkt;
 
-    // init
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
