@@ -122,5 +122,8 @@ void app_main(void)
     rb_mutex = xSemaphoreCreateMutex();
     if (rb_mutex == NULL)
     {
+        ESP_LOGE(TAG, "Failed to create ring buffer mutex");
+        mpu6050_deinit(&imu);
+        return;
     }
 }
