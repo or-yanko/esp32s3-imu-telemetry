@@ -30,3 +30,22 @@ def calc_crc16(data: bytes) -> int:
                 crc = ((crc << 1) ^ 0x1021) & 0xFFFF
             else:
                 crc = (crc << 1) & 0xFFFF
+    return crc
+
+
+def find_esp32_port() -> str:
+    """Auto-detect an attached ESP32 USB-UART bridge port."""
+    port_tokens = ("usbmodem", "usbserial", "SLAB", "ttyUSB", "ttyACM")
+    for port in serial.tools.list_ports.comports():
+        if any(token in port.device for token in port_tokens):
+            return port.device
+    raise RuntimeError("No ESP32 serial port found. Specify the port explicitly.")
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments for serial port and baud rate."""
+    parser = argparse.ArgumentParser(
+        description="Receive and validate 200 Hz binary IMU telemetry from ESP32."
+    )
+    parser.add_argument(
+        "port",
