@@ -120,3 +120,17 @@ def main() -> None:
                         dt = ts_ms - last_ts
                         if dt > 8:
                             missed_samples += max(1, round(dt / SAMPLE_PERIOD_MS) - 1)
+                    last_ts = ts_ms
+
+                    now = time.monotonic()
+                    elapsed = now - window_start
+                    if elapsed >= 0.5:
+                        measured_hz = window_packets / elapsed
+                        window_packets = 0
+                        window_start = now
+
+                    # Throttle stdout updates to ~20 Hz to avoid terminal I/O backpressure
+                    if valid_packets % 10 == 0:
+                        print(
+                            f"\rRate: {measured_hz:5.1f} Hz | "
+                            f"Pkts: {valid_packets:6d} | CRC Err: {crc_errors} | Missed: {missed_samples} | "
