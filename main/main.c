@@ -94,6 +94,14 @@ static void uart_consumer_task(void *arg)
         }
         else
             vTaskDelay(1);
+    }
+}
+
+/**
+ * @brief Initialize hardware and synchronization primitives, calibrate IMU, and spawn tasks.
+ */
+void app_main(void)
+{
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
