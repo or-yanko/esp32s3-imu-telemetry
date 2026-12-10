@@ -86,6 +86,14 @@ static void uart_consumer_task(void *arg)
             has_packet = rb_pop(&rb, &pkt);
             xSemaphoreGive(rb_mutex);
         }
+
+        if (has_packet)
+        {
+            fwrite(&pkt, 1, sizeof(TelemetryPacket), stdout);
+            fflush(stdout);
+        }
+        else
+            vTaskDelay(1);
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
