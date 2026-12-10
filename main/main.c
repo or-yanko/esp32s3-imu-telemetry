@@ -4,13 +4,21 @@
  */
 
 #include <stdio.h>
+
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "esp_timer.h"
+
 #include "mpu6050.h"
+#include "protocol.h"
+#include "ring_buffer.h"
 
 #define SDA_GPIO 8
 #define SCL_GPIO 9
+#define SAMPLE_PERIOD_MS 5
+#define CALIBRATION_SAMPLES 200
 
 static const char *TAG = "MAIN";
 
