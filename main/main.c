@@ -73,6 +73,19 @@ static void sensor_producer_task(void *arg)
  * @param[in] arg Unused task parameter.
  */
 static void uart_consumer_task(void *arg)
+{
+    (void)arg;
+    TelemetryPacket pkt;
+
+    while (1)
+    {
+        bool has_packet = false;
+
+        if (xSemaphoreTake(rb_mutex, pdMS_TO_TICKS(5)) == pdTRUE)
+        {
+            has_packet = rb_pop(&rb, &pkt);
+            xSemaphoreGive(rb_mutex);
+        }
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
