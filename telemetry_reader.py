@@ -63,3 +63,16 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    args = parse_args()
+
+    try:
+        port_name = args.port or find_esp32_port()
+        ser = serial.Serial(port_name, args.baud, timeout=0.1)
+    except (RuntimeError, serial.SerialException) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"Connected to {port_name} at {args.baud} baud...")
+    ser.reset_input_buffer()
+
+    rx_buf = bytearray()
