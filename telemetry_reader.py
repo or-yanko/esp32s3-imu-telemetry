@@ -18,3 +18,15 @@ DEFAULT_BAUD_RATE = 115200
 SAMPLE_PERIOD_MS = 5.0
 ACCEL_SENSITIVITY = 16384.0  # LSB/g for +-2g
 GYRO_SENSITIVITY = 131.0     # LSB/(deg/s) for +-250 dps
+
+
+def calc_crc16(data: bytes) -> int:
+    """Compute CRC-16-CCITT (poly 0x1021, init 0xFFFF) matching protocol.c."""
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            if crc & 0x8000:
+                crc = ((crc << 1) ^ 0x1021) & 0xFFFF
+            else:
+                crc = (crc << 1) & 0xFFFF
