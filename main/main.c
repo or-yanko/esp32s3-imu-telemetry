@@ -48,6 +48,21 @@ static void sensor_producer_task(void *arg)
 
     while (1)
     {
+        vTaskDelayUntil(&last_wake_time, period_ticks);
+
+        if (mpu6050_read_calibrated(&imu, &cal) != ESP_OK)
+            continue;
+
+        uint32_t ts_ms = (uint32_t)(esp_timer_get_time() / 1000ULL);
+        build_packet(&pkt, ts_ms,
+                     cal.accel_x, cal.accel_y, cal.accel_z,
+                     cal.gyro_x, cal.gyro_y, cal.gyro_z);
+
+        if (xSemaphoreTake(rb_mutex, pdMS_TO_TICKS(2)) == pdTRUE)
+        {
+            if (!rb_push(&rb, &pkt))
+                dropped_packets++;
+            xSemaphoreGive(rb_mutex);
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
