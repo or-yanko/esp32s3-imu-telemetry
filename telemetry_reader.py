@@ -49,3 +49,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "port",
+        nargs="?",
+        help="Serial port path (e.g. /dev/cu.usbmodem1101). Auto-detected if omitted.",
+    )
+    parser.add_argument(
+        "-b",
+        "--baud",
+        type=int,
+        default=DEFAULT_BAUD_RATE,
+        help=f"UART baud rate (default: {DEFAULT_BAUD_RATE})",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
