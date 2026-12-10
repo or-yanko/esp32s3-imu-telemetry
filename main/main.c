@@ -22,7 +22,18 @@
 
 static const char *TAG = "MAIN";
 
-void app_main(void)
+static mpu6050_handle_t imu = {0};
+static RingBuffer rb;
+static SemaphoreHandle_t rb_mutex = NULL;
+static volatile uint32_t dropped_packets = 0;
+
+/**
+ * @brief Sample the IMU at 200 Hz and enqueue packed frames into the ring buffer.
+ *
+ * Uses vTaskDelayUntil() for deterministic cadence (requires configTICK_RATE_HZ >= 1000).
+ *
+ * @param[in] arg Unused task parameter.
+ */
 {
     mpu6050_handle_t imu = {0};
     mpu6050_data_t data = {0};
