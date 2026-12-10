@@ -105,3 +105,18 @@ def main() -> None:
                 if len(rx_buf) < PACKET_SIZE:
                     break
 
+                frame = bytes(rx_buf[:PACKET_SIZE])
+                _header, ts_ms, ax, ay, az, gx, gy, gz, rx_crc = struct.unpack(
+                    PACKET_FORMAT, frame
+                )
+
+                if calc_crc16(frame[:-2]) == rx_crc:
+                    del rx_buf[:PACKET_SIZE]
+                    valid_packets += 1
+                    window_packets += 1
+
+                    # Detect gaps exceeding 1.5x the nominal 5 ms sampling period
+                    if last_ts is not None:
+                        dt = ts_ms - last_ts
+                        if dt > 8:
+                            missed_samples += max(1, round(dt / SAMPLE_PERIOD_MS) - 1)
