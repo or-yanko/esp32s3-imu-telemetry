@@ -87,3 +87,11 @@ def main() -> None:
 
     try:
         while True:
+            chunk = ser.read(ser.in_waiting or 1)
+            if chunk:
+                rx_buf.extend(chunk)
+
+            while len(rx_buf) >= PACKET_SIZE:
+                hdr_idx = rx_buf.find(HEADER_BYTES)
+
+                if hdr_idx == -1:
