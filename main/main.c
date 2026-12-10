@@ -1,4 +1,8 @@
 /**
+ * @file main.c
+ * @brief FreeRTOS producer-consumer pipeline for 200 Hz binary IMU telemetry over UART.
+ */
+
 #include <stdio.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
