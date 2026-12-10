@@ -95,3 +95,13 @@ def main() -> None:
                 hdr_idx = rx_buf.find(HEADER_BYTES)
 
                 if hdr_idx == -1:
+                    # Retain trailing byte in case 0x55 arrived at chunk boundary
+                    del rx_buf[:-1]
+                    break
+
+                if hdr_idx > 0:
+                    del rx_buf[:hdr_idx]
+
+                if len(rx_buf) < PACKET_SIZE:
+                    break
+
