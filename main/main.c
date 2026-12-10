@@ -63,6 +63,16 @@ static void sensor_producer_task(void *arg)
             if (!rb_push(&rb, &pkt))
                 dropped_packets++;
             xSemaphoreGive(rb_mutex);
+        }
+    }
+}
+
+/**
+ * @brief Drain queued telemetry packets and write raw binary frames to stdout.
+ *
+ * @param[in] arg Unused task parameter.
+ */
+static void uart_consumer_task(void *arg)
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
