@@ -117,9 +117,10 @@ void app_main(void)
         mpu6050_deinit(&imu);
         return;
     }
-    ESP_LOGI(TAG, "MPU-6050 ready");
 
-    while (1)
+    rb_init(&rb);
+    rb_mutex = xSemaphoreCreateMutex();
+    if (rb_mutex == NULL)
     {
         ret = mpu6050_read(&imu, &data);
         if (ret == ESP_OK)
