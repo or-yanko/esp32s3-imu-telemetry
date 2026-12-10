@@ -76,3 +76,14 @@ def main() -> None:
     ser.reset_input_buffer()
 
     rx_buf = bytearray()
+    valid_packets = 0
+    crc_errors = 0
+    missed_samples = 0
+    last_ts: int | None = None
+
+    window_start = time.monotonic()
+    window_packets = 0
+    measured_hz = 0.0
+
+    try:
+        while True:
