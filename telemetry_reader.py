@@ -149,3 +149,9 @@ def main() -> None:
             f"\nStopped. Total valid packets: {valid_packets}, "
             f"CRC errors: {crc_errors}, Missed: {missed_samples}"
         )
+    finally:
+        ser.close()
+
+
+if __name__ == "__main__":
+    main()
