@@ -126,4 +126,13 @@ void app_main(void)
         mpu6050_deinit(&imu);
         return;
     }
+
+    ESP_LOGI(TAG, "Starting 200Hz binary telemetry stream...");
+    vTaskDelay(pdMS_TO_TICKS(100));
+
+    /* Silence ESP-IDF text logs so raw binary frames on stdout are not corrupted */
+    esp_log_level_set("*", ESP_LOG_NONE);
+
+    xTaskCreate(sensor_producer_task, "imu_prod", 4096, NULL, 5, NULL);
+    xTaskCreate(uart_consumer_task, "uart_cons", 4096, NULL, 4, NULL);
 }
