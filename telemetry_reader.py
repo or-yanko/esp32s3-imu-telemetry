@@ -134,3 +134,18 @@ def main() -> None:
                         print(
                             f"\rRate: {measured_hz:5.1f} Hz | "
                             f"Pkts: {valid_packets:6d} | CRC Err: {crc_errors} | Missed: {missed_samples} | "
+                            f"ACC[g]: {ax / ACCEL_SENSITIVITY:+5.2f} {ay / ACCEL_SENSITIVITY:+5.2f} {az / ACCEL_SENSITIVITY:+5.2f} | "
+                            f"GYRO[dps]: {gx / GYRO_SENSITIVITY:+6.1f} {gy / GYRO_SENSITIVITY:+6.1f} {gz / GYRO_SENSITIVITY:+6.1f}",
+                            end="",
+                            flush=True,
+                        )
+                else:
+                    # False header match in payload; advance 1 byte to resynchronize
+                    crc_errors += 1
+                    del rx_buf[:1]
+
+    except KeyboardInterrupt:
+        print(
+            f"\nStopped. Total valid packets: {valid_packets}, "
+            f"CRC errors: {crc_errors}, Missed: {missed_samples}"
+        )
