@@ -1,4 +1,4 @@
-# MPU-6050 / MPU-6500 Custom I2C Driver (`components/mpu6050`)
+# `mpu6050` — ESP-IDF I2C IMU Driver & Zero-Offset Calibration Component
 
 A lightweight, register-level I2C driver for the InvenSense **MPU-6050** (and pin/register-compatible **MPU-6500**) 6-axis IMU, written from scratch for **ESP-IDF v5+** using the `driver/i2c_master.h` API.
 
