@@ -40,6 +40,14 @@ static void sensor_producer_task(void *arg)
     mpu6050_raw_data_t cal = {0};
     TelemetryPacket pkt;
 
+    TickType_t period_ticks = pdMS_TO_TICKS(SAMPLE_PERIOD_MS);
+    if (period_ticks == 0)
+        period_ticks = 1;
+
+    TickType_t last_wake_time = xTaskGetTickCount();
+
+    while (1)
+    {
     esp_err_t ret = mpu6050_init(&imu, SDA_GPIO, SCL_GPIO);
     if (ret != ESP_OK)
     {
