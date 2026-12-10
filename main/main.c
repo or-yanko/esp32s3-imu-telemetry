@@ -109,9 +109,8 @@ void app_main(void)
         return;
     }
 
-    // calibrate
     ESP_LOGI(TAG, "Calibrating... keep sensor flat and still");
-    ret = mpu6050_calibrate(&imu, 200);
+    ret = mpu6050_calibrate(&imu, CALIBRATION_SAMPLES);
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "Calibration failed: %s", esp_err_to_name(ret));
