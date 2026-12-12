@@ -16,13 +16,7 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 
 ---
 
-## How It Works
-
-The ring buffer maintains two indices (or pointers) over a contiguous array of fixed capacity:
-
-- **`head` (Write index)**: Points to the next slot where incoming data will be written.
-- **`tail` (Read index)**: Points to the oldest unread element to be consumed.
-- **Wrap-around**: When either index reaches the end of the array, it wraps back to `0` (via modulo arithmetic or bitmasking for power-of-two sizes).
+## Buffer Topology & Overflow Policy
 
 ```text
 [  data  ][  data  ][  data  ][ empty  ][ empty  ]
