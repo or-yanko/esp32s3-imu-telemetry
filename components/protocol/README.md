@@ -1,5 +1,6 @@
 # `protocol` — Packed Binary Framing & CRC-16-CCITT Serialization Component
 
+A platform-independent C serialization and integrity-verification component defining the wire protocol for 6-axis IMU telemetry. Encapsulates fixed-width memory layout (`__attribute__((packed))`), start-of-frame synchronization (`0xAA55`), and bitwise **CRC-16-CCITT** error detection.
 
 ---
 
