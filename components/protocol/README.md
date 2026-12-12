@@ -6,7 +6,7 @@ A platform-independent C serialization and integrity-verification component defi
 
 ## Wire-Level Frame Layout (`20 Bytes`, Little-Endian)
 
-Raw hardware interfaces such as UART transmit unstructured streams of individual bytes (`uint8_t`) without packet boundaries or error checking. This protocol imposes a fixed 20-byte frame structure between the embedded producer (ESP32-S3) and the consumer (host PC or offline log reader):
+Without compiler packing, an ARM/Xtensa toolchain inserts 2 bytes of alignment padding between the 2-byte `header` and the 4-byte `timestamp_ms`, inflating the struct to 22 bytes and introducing uninitialized stack bytes into the CRC calculation. `TelemetryPacket` enforces strict contiguous byte packing:
 
 ```text
 +-------------------+      I2C      +-----------------------------------+
