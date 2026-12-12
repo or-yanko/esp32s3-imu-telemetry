@@ -41,7 +41,7 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ---
 
-## Receiver Synchronization Logic
+## API Reference
 
 When the host connects mid-stream or encounters a dropped byte over UART, it uses a deterministic framing sequence to recover synchronization:
 
