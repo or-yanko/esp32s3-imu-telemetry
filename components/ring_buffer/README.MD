@@ -41,45 +41,12 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 - **Multi-Task FreeRTOS Context (Producer + Consumer):** Because `rb_push()` and `rb_pop()` both read and mutate `rb->count`, concurrent access from tasks at different priorities **must** be serialized using an external FreeRTOS mutex (`xSemaphoreCreateMutex()`):
 
 ```c
-typedef struct {
-    uint8_t *buffer;   // Pointer to backing storage array
-    size_t capacity;   // Maximum number of elements
-    size_t head;       // Write index
-    size_t tail;       // Read index
-    size_t count;      // Current number of stored elements
-} ring_buffer_t;
-```
-
-### Functions
-
-- **`void ring_buffer_init(ring_buffer_t *rb, uint8_t *storage, size_t capacity)`**
-  Initializes the ring buffer structure with the provided backing array and resets `head`, `tail`, and `count` to `0`.
-
-- **`bool ring_buffer_push(ring_buffer_t *rb, uint8_t item)`**
-  Writes a single element at `head` and advances the index. Returns `true` on success, or `false` if the buffer is full.
-
-- **`bool ring_buffer_pop(ring_buffer_t *rb, uint8_t *out_item)`**
-  Reads the oldest element from `tail` into `out_item` and advances the index. Returns `true` on success, or `false` if the buffer is empty.
-
-- **`bool ring_buffer_is_empty(const ring_buffer_t *rb)`**
-  Returns `true` if no unread elements are currently stored.
-
-- **`bool ring_buffer_is_full(const ring_buffer_t *rb)`**
-  Returns `true` if the buffer has reached its maximum capacity.
-
-- **`void ring_buffer_reset(ring_buffer_t *rb)`**
-  Clears the buffer by resetting `head`, `tail`, and `count` without zeroing the underlying memory.
-
----
-
-## CMake Integration
-
-Add `ring_buffer` to the `REQUIRES` list in your component's `CMakeLists.txt` (for example, `main/CMakeLists.txt`):
-
-```cmake
-idf_component_register(SRCS "main.c"
-                       INCLUDE_DIRS "."
-                       REQUIRES protocol ring_buffer mpu6050)
+if (xSemaphoreTake(rb_mutex, pdMS_TO_TICKS(2)) == pdTRUE) {
+    if (!rb_push(&rb, &pkt)) {
+        dropped_packets++;
+    }
+    xSemaphoreGive(rb_mutex);
+}
 ```
 
 ---
