@@ -34,12 +34,10 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 `calc_crc16()` implements standard **CRC-16/CCITT-FALSE** over the first `sizeof(TelemetryPacket) - sizeof(uint16_t)` (`18`) bytes:
 
-* **Generator Polynomial:** $G(x) = x^{16} + x^{12} + x^5 + 1$ (`0x1021`)
-* **Initial Seed:** `0xFFFF` (ensures leading `0x00` bytes affect the remainder)
-* **Bit Processing Order:** MSB-first (`0x8000` mask test followed by left-shift and conditional XOR)
-* **Final XOR Value:** `0x0000`
-* **Protected Byte Range:** Bytes `0` through `17` (`18` bytes total)
-* **Standard Compliance Vector:** ASCII `"123456789"` evaluates to **`0x29B1`**
+- **Generator Polynomial:** $G(x) = x^{16} + x^{12} + x^5 + 1$ (`0x1021`)
+- **Initial Seed:** `0xFFFF`
+- **Bit Ordering:** MSB-first (`0x8000` mask), no input reflection, no output reflection, `0x0000` final XOR
+- **Error Detection Guarantees:** Detects 100% of single-bit errors, double-bit errors, any odd number of bit errors, and all burst errors up to 16 bits in length.
 
 ---
 
