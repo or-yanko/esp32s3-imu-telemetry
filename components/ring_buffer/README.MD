@@ -1,4 +1,4 @@
-# Ring Buffer Component (`components/ring_buffer`)
+# `ring_buffer` — Fixed-Capacity Zero-Allocation FIFO Telemetry Queue
 
 A lightweight, fixed-size circular buffer (FIFO) written in C for **ESP-IDF**. Designed to decouple high-frequency sensor sampling (e.g., 200 Hz IMU reads) from slower asynchronous consumers such as serial/USB telemetry transmission, without dynamic memory allocation (`malloc`/`free`) during runtime.
 
