@@ -51,29 +51,12 @@ if (xSemaphoreTake(rb_mutex, pdMS_TO_TICKS(2)) == pdTRUE) {
 
 ---
 
-## Quick Usage Example
+## API Reference
 
-```c
-#include <stdio.h>
-#include <stdint.h>
-#include "ring_buffer.h"
-
-#define RB_CAPACITY 64
-
-void example_usage(void) {
-    uint8_t storage[RB_CAPACITY];
-    ring_buffer_t rb;
-
-    ring_buffer_init(&rb, storage, RB_CAPACITY);
-
-    // Producer: push bytes into the buffer
-    ring_buffer_push(&rb, 0xAA);
-    ring_buffer_push(&rb, 0x55);
-
-    // Consumer: pop bytes in FIFO order
-    uint8_t byte = 0;
-    while (ring_buffer_pop(&rb, &byte)) {
-        printf("Read: 0x%02X\n", byte);
-    }
-}
-```
+| Function | Signature | Complexity | Description |
+| :--- | :--- | :--- | :--- |
+| **`rb_init`** | `void rb_init(RingBuffer *rb)` | $\mathcal{O}(N)$ | Zeroes the backing array and resets `head`, `tail`, and `count` to `0`. |
+| **`rb_push`** | `bool rb_push(RingBuffer *rb, const TelemetryPacket *pkt)` | $\mathcal{O}(1)$ | Copies `*pkt` into `buffer[head]`, advances `head`, and increments `count`. Returns `false` if full or `NULL`. |
+| **`rb_pop`** | `bool rb_pop(RingBuffer *rb, TelemetryPacket *out_pkt)` | $\mathcal{O}(1)$ | Copies oldest frame from `buffer[tail]` into `*out_pkt`, advances `tail`, and decrements `count`. Returns `false` if empty or `NULL`. |
+| **`rb_is_empty`** | `bool rb_is_empty(const RingBuffer *rb)` | $\mathcal{O}(1)$ | Returns `true` if `rb == NULL` or `rb->count == 0`. |
+| **`rb_is_full`** | `bool rb_is_full(const RingBuffer *rb)` | $\mathcal{O}(1)$ | Returns `true` if `rb != NULL` and `rb->count >= RING_BUFFER_CAPACITY`. |
