@@ -9,17 +9,11 @@ A platform-independent C serialization and integrity-verification component defi
 Without compiler packing, an ARM/Xtensa toolchain inserts 2 bytes of alignment padding between the 2-byte `header` and the 4-byte `timestamp_ms`, inflating the struct to 22 bytes and introducing uninitialized stack bytes into the CRC calculation. `TelemetryPacket` enforces strict contiguous byte packing:
 
 ```text
-+-------------------+      I2C      +-----------------------------------+
-|  MPU-6050 Sensor  | ------------> |         ESP32-S3 Firmware         |
-| (6-Axis Acc/Gyro) |               |  build_packet() -> 20-Byte Frame  |
-+-------------------+               +-----------------------------------+
-                                              |               |
-                                 UART (115200 bps)       SPI (FAT32)
-                                              v               v
-                                    +-----------------+ +---------------+
-                                    |  Host Receiver  | | MicroSD Card  |
-                                    | verify_packet() | | Binary Log    |
-                                    +-----------------+ +---------------+
+Byte Offset:  0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19
+            +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro_y | gyro_z |  crc  |
+            +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+            |<------- Header + Timestamp + 6-Axis Payload (18 Bytes Covered by CRC) ------->|<-CRC->|
 ```
 
 ---
