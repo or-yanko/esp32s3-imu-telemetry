@@ -43,14 +43,11 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ## API Reference
 
-When the host connects mid-stream or encounters a dropped byte over UART, it uses a deterministic framing sequence to recover synchronization:
-
-1. **Header Scan:** Read incoming bytes until the 2-byte sequence `0x55`, `0xAA` (`0xAA55` in Little-Endian) is detected.
-2. **Frame Accumulation:** Read the remaining `18` bytes into a 20-byte buffer.
-3. **Integrity Validation:** Cast the buffer to `const TelemetryPacket *` and call `verify_packet()`.
-4. **Commit or Discard:**
-   * If `verify_packet()` returns `true`, extract the sensor values and advance by 20 bytes.
-   * If `verify_packet()` returns `false` (indicating either bit corruption or a false-positive `0xAA55` occurrence inside sensor payload bytes), discard the frame and resume scanning from the next byte offset.
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| **`calc_crc16`** | `uint16_t calc_crc16(const uint8_t data[], size_t length)` | Computes the 16-bit CCITT checksum over an arbitrary byte buffer. Returns `0` if `data == NULL`. |
+| **`build_packet`** | `void build_packet(TelemetryPacket *pkt, uint32_t ts, int16_t ax, int16_t ay, int16_t az, int16_t gx, int16_t gy, int16_t gz)` | Populates `header = 0xAA55`, writes timestamp and all 6 sensor axes, and appends the computed CRC over bytes `0..17`. |
+| **`verify_packet`** | `bool verify_packet(const TelemetryPacket *pkt)` | Validates `pkt != NULL`, checks `pkt->header == PACKET_HEADER`, and verifies `calc_crc16(pkt, 18) == pkt->crc`. |
 
 ---
 
