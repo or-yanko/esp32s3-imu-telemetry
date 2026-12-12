@@ -18,26 +18,6 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 | Offset | Size | C Type | Field | Endianness / Encoding |
 | :--- | :--- | :--- | :--- | :--- |
-| `0x00` | 2 | `header` | `uint16_t` | Fixed start-of-frame sync word: `0xAA55` (`0x55`, `0xAA` on wire) |
-| `0x02` | 4 | `timestamp_ms` | `uint32_t` | Monotonic system uptime in milliseconds since boot |
-| `0x06` | 2 | `accel_x` | `int16_t` | Raw 16-bit signed accelerometer ADC reading (X-axis) |
-| `0x08` | 2 | `accel_y` | `int16_t` | Raw 16-bit signed accelerometer ADC reading (Y-axis) |
-| `0x0A` | 2 | `accel_z` | `int16_t` | Raw 16-bit signed accelerometer ADC reading (Z-axis) |
-| `0x0C` | 2 | `gyro_x` | `int16_t` | Raw 16-bit signed gyroscope ADC reading (X-axis) |
-| `0x0E` | 2 | `gyro_y` | `int16_t` | Raw 16-bit signed gyroscope ADC reading (Y-axis) |
-| `0x10` | 2 | `gyro_z` | `int16_t` | Raw 16-bit signed gyroscope ADC reading (Z-axis) |
-| `0x12` | 2 | `crc` | `uint16_t` | CRC-16-CCITT checksum computed over bytes `0x00` through `0x11` |
-
-### Wire Representation Example
-
-For a sample captured at `timestamp_ms = 1500` (`0x000005DC`) with `accel = (120, -45, 16384)` and `gyro = (10, 20, -5)`, the serialized 20-byte frame appears on the wire in Little-Endian byte order as:
-
-```text
-Offset 0x00..0x05 : 55 AA | DC 05 00 00             (header = 0xAA55, ts = 1500 ms)
-Offset 0x06..0x0B : 78 00 | D3 FF | 00 40           (accel_x = 120, accel_y = -45, accel_z = 16384)
-Offset 0x0C..0x11 : 0A 00 | 14 00 | FB FF           (gyro_x = 10, gyro_y = 20, gyro_z = -5)
-Offset 0x12..0x13 : <CRC_LSB> <CRC_MSB>             (CRC-16-CCITT over bytes 0x00..0x11)
-```
 
 ---
 
