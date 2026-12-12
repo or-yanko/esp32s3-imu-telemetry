@@ -30,6 +30,7 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ---
 
+## CRC-16-CCITT Specification
 
 ### `calc_crc16`
 ```c
