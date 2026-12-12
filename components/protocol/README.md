@@ -32,39 +32,7 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ## CRC-16-CCITT Specification
 
-### `calc_crc16`
-```c
-uint16_t calc_crc16(const uint8_t data[], size_t length);
-```
-Computes a 16-bit CRC-16-CCITT checksum over an arbitrary byte buffer.
-* **Parameters:** `data` — pointer to input byte array; `length` — number of bytes to process.
-* **Safety:** Returns `0` immediately if `data == NULL`.
-
-### `build_packet`
-```c
-void build_packet(TelemetryPacket *pkt, uint32_t ts,
-                  int16_t ax, int16_t ay, int16_t az,
-                  int16_t gx, int16_t gy, int16_t gz);
-```
-Populates all payload fields of `pkt`, sets `pkt->header = 0xAA55`, computes the CRC-16 checksum over the first 18 bytes (`sizeof(TelemetryPacket) - sizeof(uint16_t)`), and writes the result into `pkt->crc`.
-* **Safety:** Performs a null-pointer guard (`if (pkt == NULL) return;`).
-
-### `verify_packet`
-```c
-bool verify_packet(const TelemetryPacket *pkt);
-```
-Validates an incoming or stored telemetry packet on the receiver side.
-* **Checks performed:**
-  1. Verifies `pkt != NULL`.
-  2. Verifies `pkt->header == 0xAA55`.
-  3. Recomputes CRC-16 over bytes `0..17` and verifies exact equality with `pkt->crc`.
-* **Returns:** `true` if the frame is synchronized and intact; `false` if corrupted or misaligned.
-
----
-
-## Error Detection: CRC-16-CCITT
-
-Electrical noise on UART lines or flash write errors can flip individual bits inside a frame. The protocol uses bitwise polynomial division modulo 2 (**CRC-16-CCITT False**) to detect single-bit, double-bit, and burst errors.
+`calc_crc16()` implements standard **CRC-16/CCITT-FALSE** over the first `sizeof(TelemetryPacket) - sizeof(uint16_t)` (`18`) bytes:
 
 * **Generator Polynomial:** $G(x) = x^{16} + x^{12} + x^5 + 1$ (`0x1021`)
 * **Initial Seed:** `0xFFFF` (ensures leading `0x00` bytes affect the remainder)
