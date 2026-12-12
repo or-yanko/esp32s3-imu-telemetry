@@ -58,26 +58,6 @@ The C struct maps directly to Python's `struct` format string **`<HI6hH`** (`20`
 ```python
 import struct
 
-Over a standard **115,200 bps** UART link (8N1 framing, 10 bits per byte):
-
-$$\text{Effective UART Bandwidth} = \frac{115,200}{10} = 11,520\text{ bytes/s}$$
-
-$$\text{Link Utilization} = \frac{4,000}{11,520} \approx 34.7\%$$
-
-This leaves over **65%** link headroom for bidirectional CLI commands, diagnostic logs, and burst transfers without saturating the serial bus.
-
----
-
-## Host-Side Unit Testing
-
-The protocol implementation is verified natively on macOS/Linux using `clang` via `test_protocol.c`:
-
-```bash
-clang -Wall -Wextra protocol.c test_protocol.c -o protocol_test && ./protocol_test
+PACKET_FORMAT = "<HI6hH"  # Little-endian: uint16, uint32, 6x int16, uint16
+assert struct.calcsize(PACKET_FORMAT) == 20
 ```
-
-**Verified Test Cases:**
-* Standard CRC-16-CCITT vector validation (`"123456789"` $\rightarrow$ `0x29B1`).
-* Exact binary structure size verification (`sizeof(TelemetryPacket) == 20`).
-* Round-trip packet serialization (`build_packet`) and validation (`verify_packet`).
-* Single-bit fault injection (`pkt.accel_x ^= 0x0001`) confirming corrupted frames are rejected.
