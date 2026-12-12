@@ -28,6 +28,9 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
               |<-------------- count packets ------------>|
 ```
 
+- **Non-Overwriting Backpressure Policy:** When `count == RING_BUFFER_CAPACITY`, `rb_push()` preserves existing queued telemetry and immediately returns `false` without mutating `head` or `count`. The caller can track dropped frames deterministically via a counter.
+- **Explicit Empty-State Disambiguation:** Maintaining an explicit `count` field alongside `head` and `tail` allows full utilization of all 64 slots without sacrificing a sentinel slot to distinguish empty (`count == 0`) from full (`count == 64`).
+
 ---
 
 ## API Reference
