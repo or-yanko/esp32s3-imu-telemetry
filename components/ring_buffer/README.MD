@@ -6,6 +6,13 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 
 ## Memory Footprint & Algorithmic Complexity
 
+| Metric | Value | Notes |
+| :--- | :--- | :--- |
+| **Capacity (`RING_BUFFER_CAPACITY`)** | `64` packets | Compile-time constant in `ring_buffer.h` |
+| **Element Size (`TelemetryPacket`)** | `20` bytes | Packed binary telemetry frame |
+| **Total Static RAM Footprint** | `1,280` bytes | Allocated in `.bss` / static memory (`64 × 20 B` + 3 `size_t` indices) |
+| **Push / Pop Time Complexity** | $\mathcal{O}(1)$ | Constant-time struct copy and modulo-64 index wrap |
+| **Buffering Window @ 200 Hz** | `320 ms` | Absorbs up to $64 \times 5\;\text{ms}$ of downstream UART/OS jitter before packet drop |
 
 ---
 
