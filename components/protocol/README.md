@@ -4,7 +4,7 @@ A platform-independent C serialization and integrity-verification component defi
 
 ---
 
-## System Architecture & Data Flow
+## Wire-Level Frame Layout (`20 Bytes`, Little-Endian)
 
 Raw hardware interfaces such as UART transmit unstructured streams of individual bytes (`uint8_t`) without packet boundaries or error checking. This protocol imposes a fixed 20-byte frame structure between the embedded producer (ESP32-S3) and the consumer (host PC or offline log reader):
 
