@@ -35,9 +35,10 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 
 ## Concurrency & Thread-Safety Contract
 
-> **Note:** Adjust the struct and function names below if your `ring_buffer.h` uses slightly different signatures.
+`RingBuffer` performs plain memory reads and writes without internal locking primitives so it remains portable across bare-metal ISRs and RTOS environments:
 
-### Data Types
+- **Single-Task / ISR Context:** Safe to use directly when accessed exclusively from one execution context.
+- **Multi-Task FreeRTOS Context (Producer + Consumer):** Because `rb_push()` and `rb_pop()` both read and mutate `rb->count`, concurrent access from tasks at different priorities **must** be serialized using an external FreeRTOS mutex (`xSemaphoreCreateMutex()`):
 
 ```c
 typedef struct {
