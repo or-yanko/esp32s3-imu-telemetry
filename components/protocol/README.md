@@ -1,4 +1,4 @@
-# Binary Telemetry Protocol (`protocol`)
+# `protocol` — Packed Binary Framing & CRC-16-CCITT Serialization Component
 
 A deterministic, zero-overhead binary framing and integrity verification module written in portable C (`C99`/`C11`) for the **ESP32-S3 IMU Telemetry** system.
 
