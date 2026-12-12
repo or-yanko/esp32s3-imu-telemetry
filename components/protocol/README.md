@@ -18,6 +18,15 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 | Offset | Size | C Type | Field | Endianness / Encoding |
 | :--- | :--- | :--- | :--- | :--- |
+| `0..1` | 2 B | `uint16_t` | `header` | Fixed magic word `0xAA55` (`0x55`, `0xAA` on wire) |
+| `2..5` | 4 B | `uint32_t` | `timestamp_ms` | Monotonic boot timestamp in milliseconds |
+| `6..7` | 2 B | `int16_t` | `accel_x` | Signed two's complement accelerometer X |
+| `8..9` | 2 B | `int16_t` | `accel_y` | Signed two's complement accelerometer Y |
+| `10..11` | 2 B | `int16_t` | `accel_z` | Signed two's complement accelerometer Z |
+| `12..13` | 2 B | `int16_t` | `gyro_x` | Signed two's complement gyroscope X |
+| `14..15` | 2 B | `int16_t` | `gyro_y` | Signed two's complement gyroscope Y |
+| `16..17` | 2 B | `int16_t` | `gyro_z` | Signed two's complement gyroscope Z |
+| `18..19` | 2 B | `uint16_t` | `crc` | CRC-16-CCITT over bytes `0..17` |
 
 ---
 
