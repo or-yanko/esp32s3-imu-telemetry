@@ -16,31 +16,7 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
             |<------- Header + Timestamp + 6-Axis Payload (18 Bytes Covered by CRC) ------->|<-CRC->|
 ```
 
----
-
-## Core Design Principles
-
-1. **Deterministic Footprint (20 Bytes):** Every telemetry frame has a fixed length of exactly **20 bytes**. Fixed-length binary frames eliminate string-formatting overhead (`snprintf` / `sscanf`) on the microcontroller and allow O(1) buffer indexing on the receiver.
-2. **Cross-Architecture ABI Compatibility:** All fields use explicit fixed-width integer types from `<stdint.h>` (`uint16_t`, `int16_t`, `uint32_t`). The structure is declared with `__attribute__((packed))` to prevent compilers from inserting alignment padding bytes across 32-bit (Xtensa LX7) and 64-bit (ARM64 / x86_64) processors.
-3. **Little-Endian Byte Ordering:** Multi-byte integers are stored and transmitted in **Little-Endian** format (least significant byte first), which is native to both the ESP32-S3 and modern x86/ARM host machines.
-4. **Hardware-Independent Portability:** The module relies solely on standard C headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`) with zero ESP-IDF driver dependencies, enabling identical compilation on both the target MCU and native host unit-test suites.
-
----
-
-## Packet Frame Layout
-
-Total frame size: **20 Bytes** (`sizeof(TelemetryPacket) == 20`).
-
-```text
- 0      1 2            5 6      7 8      9 10    11 12    13 14    15 16    17 18    19
-+--------+--------------+--------+--------+--------+--------+--------+--------+--------+
-| Header | Timestamp ms | AccelX | AccelY | AccelZ | Gyro X | Gyro Y | Gyro Z | CRC-16 |
-| 0xAA55 |   uint32_t   | int16  | int16  | int16  | int16  | int16  | int16  | uint16 |
-+--------+--------------+--------+--------+--------+--------+--------+--------+--------+
-|<----------------------- Protected by CRC-16 (18 Bytes) ---------------------->|
-```
-
-| Byte Offset | Size (Bytes) | Field Name | C Type | Value / Description |
+| Offset | Size | C Type | Field | Endianness / Encoding |
 | :--- | :--- | :--- | :--- | :--- |
 | `0x00` | 2 | `header` | `uint16_t` | Fixed start-of-frame sync word: `0xAA55` (`0x55`, `0xAA` on wire) |
 | `0x02` | 4 | `timestamp_ms` | `uint32_t` | Monotonic system uptime in milliseconds since boot |
