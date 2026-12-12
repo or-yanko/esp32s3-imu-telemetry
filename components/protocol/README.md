@@ -30,24 +30,6 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ---
 
-## C API Reference (`protocol.h`)
-
-### `TelemetryPacket`
-Packed structure representing a single 20-byte telemetry frame.
-
-```c
-typedef struct __attribute__((packed)) {
-    uint16_t header;
-    uint32_t timestamp_ms;
-    int16_t accel_x;
-    int16_t accel_y;
-    int16_t accel_z;
-    int16_t gyro_x;
-    int16_t gyro_y;
-    int16_t gyro_z;
-    uint16_t crc;
-} TelemetryPacket;
-```
 
 ### `calc_crc16`
 ```c
