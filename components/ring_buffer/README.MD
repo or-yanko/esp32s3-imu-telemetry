@@ -19,10 +19,6 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 ## Buffer Topology & Overflow Policy
 
 ```text
-[  data  ][  data  ][  data  ][ empty  ][ empty  ]
-    ^                             ^
-   tail                          head
-  (read)                        (write)
 ```
 
 ---
