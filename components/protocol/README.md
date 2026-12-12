@@ -51,11 +51,12 @@ Field:      |0x55|0xAA|  timestamp_ms | accel_x| accel_y| accel_z| gyro_x | gyro
 
 ---
 
-## Bandwidth & Throughput Budget
+## Host Interoperability (Python `struct`)
 
-At the target IMU sampling rate of $f_s = 200\text{ Hz}$:
+The C struct maps directly to Python's `struct` format string **`<HI6hH`** (`20` bytes):
 
-$$\text{Payload Data Rate} = 20\text{ bytes/frame} \times 200\text{ frames/s} = 4,000\text{ bytes/s} = 32,000\text{ bps}$$
+```python
+import struct
 
 Over a standard **115,200 bps** UART link (8N1 framing, 10 bits per byte):
 
