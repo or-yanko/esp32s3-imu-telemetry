@@ -6,10 +6,6 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 
 ## Memory Footprint & Algorithmic Complexity
 
-- **Constant-time operations**: $O(1)$ enqueue (`push`) and dequeue (`pop`) complexity.
-- **Zero dynamic allocation**: Operates over a statically or externally allocated memory buffer for deterministic embedded performance.
-- **Data decoupling**: Absorbs bursts of incoming sensor samples so the producer task never blocks waiting on serial transmission.
-- **Overflow protection**: Safely detects full and empty states to prevent silent memory corruption.
 
 ---
 
