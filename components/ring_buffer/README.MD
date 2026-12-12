@@ -19,6 +19,13 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 ## Buffer Topology & Overflow Policy
 
 ```text
+         tail (Consumer Read)                     head (Producer Write)
+                 |                                        |
+                 v                                        v
+   +----+----+-------+-------+-------+-------+-------+----+----+----+
+   |    |    | Pkt 0 | Pkt 1 | Pkt 2 |  ...  | Pkt N |    |    |    |   [Capacity: 64]
+   +----+----+-------+-------+-------+-------+-------+----+----+----+
+              |<-------------- count packets ------------>|
 ```
 
 ---
