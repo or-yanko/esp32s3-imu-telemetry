@@ -1,8 +1,5 @@
 # `protocol` — Packed Binary Framing & CRC-16-CCITT Serialization Component
 
-A deterministic, zero-overhead binary framing and integrity verification module written in portable C (`C99`/`C11`) for the **ESP32-S3 IMU Telemetry** system.
-
-This module defines the wire format, memory layout, serialization routines, and **CRC-16-CCITT** error-detection mechanism shared across real-time **UART serial streaming**, **MicroSD binary logging**, and **host-side data parsers**.
 
 ---
 
