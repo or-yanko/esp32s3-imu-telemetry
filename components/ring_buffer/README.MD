@@ -33,7 +33,7 @@ A deterministic circular FIFO buffer tailored for real-time producer-consumer pi
 
 ---
 
-## API Reference
+## Concurrency & Thread-Safety Contract
 
 > **Note:** Adjust the struct and function names below if your `ring_buffer.h` uses slightly different signatures.
 
