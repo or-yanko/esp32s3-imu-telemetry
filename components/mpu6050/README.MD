@@ -63,9 +63,7 @@ typedef struct {
 
 ---
 
-## CMake Integration
-
-Add `mpu6050` to the `REQUIRES` list in your component's `CMakeLists.txt` (for example, `main/CMakeLists.txt`):
+## API Reference
 
 | Function | Signature | Description |
 | :--- | :--- | :--- |
