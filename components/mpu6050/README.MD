@@ -89,14 +89,15 @@ void app_main(void) {
         return;
     }
 
-    mpu6050_raw_data_t data = {0};
-    while (1) {
-        if (mpu6050_read_raw(&imu, &data) == ESP_OK) {
-            printf("ACC: %6d %6d %6d | GYRO: %6d %6d %6d\n",
-                   data.accel_x, data.accel_y, data.accel_z,
-                   data.gyro_x, data.gyro_y, data.gyro_z);
-        }
-        vTaskDelay(pdMS_TO_TICKS(100));
+    /* Sensor must remain flat and stationary during baseline sampling */
+    if (mpu6050_calibrate(&imu, 200) != ESP_OK) {
+        mpu6050_deinit(&imu);
+        return;
+    }
+
+    /* Fast integer acquisition path for binary telemetry */
+    if (mpu6050_read_calibrated(&imu, &cal_counts) == ESP_OK) {
+        /* Pack cal_counts.accel_x..gyro_z into TelemetryPacket */
     }
 }
 ```
