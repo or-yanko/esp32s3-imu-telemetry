@@ -52,8 +52,6 @@ typedef struct {
     int16_t gyro_z;
 } mpu6050_raw_data_t;
 
-- **`esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)`**
-  Reads 14 consecutive bytes starting from `0x3B` and populates `data` with signed 16-bit accelerometer and gyroscope measurements.
 /* Calibrated physical measurements in g and deg/s */
 typedef struct {
     float accel_x;
