@@ -20,15 +20,7 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 MEMS inertial sensors exhibit static manufacturing bias (zero-rate offset on gyroscopes and zero-$g$ offset on accelerometers). Calling `mpu6050_calibrate()` executes a blocking $N$-sample statistical baseline estimator while the sensor rests flat and stationary:
 
-| Buffer Index | Register Address | Content |
-| :--- | :--- | :--- |
-| `raw[0..1]` | `0x3B..0x3C` | `accel_x` (High, Low) |
-| `raw[2..3]` | `0x3D..0x3E` | `accel_y` (High, Low) |
-| `raw[4..5]` | `0x3F..0x40` | `accel_z` (High, Low) |
-| `raw[6..7]` | `0x41..0x42` | Internal temperature (skipped during parsing) |
-| `raw[8..9]` | `0x43..0x44` | `gyro_x` (High, Low) |
-| `raw[10..11]` | `0x45..0x46` | `gyro_y` (High, Low) |
-| `raw[12..13]` | `0x47..0x48` | `gyro_z` (High, Low) |
+$$\mathbf{b}_{\text{gyro}} = \frac{1}{N}\sum_{k=1}^{N} \mathbf{g}_{\text{raw}}[k], \qquad b_{\text{accel},\{x,y\}} = \frac{1}{N}\sum_{k=1}^{N} a_{\text{raw},\{x,y\}}[k]$$
 
 ---
 
