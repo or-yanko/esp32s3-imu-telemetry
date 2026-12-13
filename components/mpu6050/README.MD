@@ -78,13 +78,12 @@ idf_component_register(SRCS "main.c"
 ## Quick Usage Example
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "mpu6050.h"
 
 void app_main(void) {
     mpu6050_handle_t imu = {0};
+    mpu6050_raw_data_t cal_counts = {0};
+
     if (mpu6050_init(&imu, 8, 9) != ESP_OK) {
         return;
     }
