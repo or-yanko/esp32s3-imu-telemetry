@@ -4,7 +4,7 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 ---
 
-## Features
+## Sensor Configuration & Physical Scaling
 
 - Direct register-level configuration without third-party sensor libraries.
 - Automatic chip verification via the `WHO_AM_I` (`0x75`) register, supporting both:
