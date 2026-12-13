@@ -75,12 +75,13 @@ idf_component_register(SRCS "main.c"
 
 ---
 
-## Quick Usage Example
+## Usage Example
 
 ```c
 #include "mpu6050.h"
 
-void app_main(void) {
+void sensor_example(void)
+{
     mpu6050_handle_t imu = {0};
     mpu6050_raw_data_t cal_counts = {0};
 
