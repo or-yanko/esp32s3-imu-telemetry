@@ -51,12 +51,6 @@ typedef struct {
     int16_t gyro_y;
     int16_t gyro_z;
 } mpu6050_raw_data_t;
-```
-
-### Functions
-
-- **`esp_err_t mpu6050_init(mpu6050_handle_t *sensor, int sda_gpio, int scl_gpio)`**
-  Initializes the I2C master bus, registers the sensor device at `0x68`, verifies `WHO_AM_I` (`0x68` or `0x70`), wakes the chip from sleep mode, and writes the sampling and sensitivity configuration registers. Returns `ESP_OK` on success or an `esp_err_t` error code.
 
 - **`esp_err_t mpu6050_read_raw(mpu6050_handle_t *sensor, mpu6050_raw_data_t *data)`**
   Reads 14 consecutive bytes starting from `0x3B` and populates `data` with signed 16-bit accelerometer and gyroscope measurements.
