@@ -27,14 +27,15 @@ $$\mathbf{b}_{\text{gyro}} = \frac{1}{N}\sum_{k=1}^{N} \mathbf{g}_{\text{raw}}[k
 
 ---
 
-### Data Types
+## Data Structures
 
 ```c
+/* Opaque driver handle holding I2C bus/device state and calibration offsets */
 typedef struct {
-    i2c_master_bus_handle_t bus_handle;
-    i2c_master_dev_handle_t dev_handle;
+    /* Internal I2C master handles and int16_t bias offsets */
 } mpu6050_handle_t;
 
+/* Signed 16-bit ADC counts (used for compact 20-byte binary telemetry) */
 typedef struct {
     int16_t accel_x;
     int16_t accel_y;
