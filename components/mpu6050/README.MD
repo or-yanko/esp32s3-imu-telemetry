@@ -22,9 +22,10 @@ MEMS inertial sensors exhibit static manufacturing bias (zero-rate offset on gyr
 
 $$\mathbf{b}_{\text{gyro}} = \frac{1}{N}\sum_{k=1}^{N} \mathbf{g}_{\text{raw}}[k], \qquad b_{\text{accel},\{x,y\}} = \frac{1}{N}\sum_{k=1}^{N} a_{\text{raw},\{x,y\}}[k]$$
 
----
+- **Gravity Vector Preservation:** The Z-axis accelerometer bias is computed relative to the expected $\pm 1\,g$ ($\pm 16,384\;\text{LSB}$) gravitational reference rather than zero, preserving true gravitational acceleration magnitude regardless of whether the board is mounted upright ($+1.00\,g$) or inverted ($-1.00\,g$).
+- **Integer-Domain Subtraction:** `mpu6050_read_calibrated()` applies bias removal directly in `int16_t` arithmetic, avoiding floating-point conversion overhead prior to binary packet serialization.
 
-## API Reference
+---
 
 ### Data Types
 
