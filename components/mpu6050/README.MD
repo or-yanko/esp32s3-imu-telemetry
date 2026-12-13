@@ -1,6 +1,6 @@
 # `mpu6050` — ESP-IDF I2C IMU Driver & Zero-Offset Calibration Component
 
-A lightweight, register-level I2C driver for the InvenSense **MPU-6050** (and pin/register-compatible **MPU-6500**) 6-axis IMU, written from scratch for **ESP-IDF v5+** using the `driver/i2c_master.h` API.
+A deterministic, low-overhead ESP-IDF component for interfacing with the **InvenSense MPU-6050** 6-axis Inertial Measurement Unit (3-axis accelerometer + 3-axis gyroscope) over I2C. Designed for real-time FreeRTOS acquisition pipelines requiring calibrated raw integer telemetry (`int16_t`) as well as scaled floating-point physical units (`g` and `°/s`).
 
 ---
 
