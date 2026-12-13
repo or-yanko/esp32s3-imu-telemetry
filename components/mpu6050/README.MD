@@ -6,18 +6,6 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 ## Sensor Configuration & Physical Scaling
 
-- Direct register-level configuration without third-party sensor libraries.
-- Automatic chip verification via the `WHO_AM_I` (`0x75`) register, supporting both:
-  - `0x68` (MPU-6050)
-  - `0x70` (MPU-6500, commonly mounted on GY-521 boards)
-- Single-transaction **14-byte I2C burst read** starting at `ACCEL_XOUT_H` (`0x3B`) to minimize I2C overhead and maintain sample coherency across all 6 axes.
-- Big-Endian to signed 16-bit (`int16_t`) bitwise reconstruction.
-
----
-
-## Default Hardware & Sensor Configuration
-
-| Parameter | Setting | Register |
 | :--- | :--- | :--- |
 | I2C Address | `0x68` | - |
 | I2C Clock Speed | `400 kHz` (Fast Mode) | - |
