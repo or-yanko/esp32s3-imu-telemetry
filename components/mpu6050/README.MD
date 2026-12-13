@@ -16,9 +16,9 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 ---
 
-## Burst-Read Memory Layout
+## Stationary Zero-Offset Calibration Model
 
-`mpu6050_read_raw()` performs one continuous 14-byte read (`0x3B` to `0x48`):
+MEMS inertial sensors exhibit static manufacturing bias (zero-rate offset on gyroscopes and zero-$g$ offset on accelerometers). Calling `mpu6050_calibrate()` executes a blocking $N$-sample statistical baseline estimator while the sensor rests flat and stationary:
 
 | Buffer Index | Register Address | Content |
 | :--- | :--- | :--- |
