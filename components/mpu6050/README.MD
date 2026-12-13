@@ -6,6 +6,7 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 ## Sensor Configuration & Physical Scaling
 
+| Parameter | Accelerometer | Gyroscope |
 | :--- | :--- | :--- |
 | I2C Address | `0x68` | - |
 | I2C Clock Speed | `400 kHz` (Fast Mode) | - |
