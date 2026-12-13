@@ -8,12 +8,11 @@ A deterministic, low-overhead ESP-IDF component for interfacing with the **Inven
 
 | Parameter | Accelerometer | Gyroscope |
 | :--- | :--- | :--- |
-| I2C Address | `0x68` | - |
-| I2C Clock Speed | `400 kHz` (Fast Mode) | - |
-| Power Mode | Active (Sleep disabled) | `PWR_MGMT_1` (`0x6B`) |
-| Accelerometer Range | $\pm 2g$ (`16384 LSB/g`) | `ACCEL_CONFIG` (`0x1C`) |
-| Gyroscope Range | $\pm 250\text{ deg/s}$ (`131 LSB/(deg/s)`) | `GYRO_CONFIG` (`0x1B`) |
-| Sample Rate | `200 Hz` | `SMPLRT_DIV` (`0x19`) |
+| **Full-Scale Range (FSR)** | $\pm 2\,g$ | $\pm 250\,^\circ/\text{s}$ |
+| **ADC Resolution** | 16-bit signed (`int16_t`) | 16-bit signed (`int16_t`) |
+| **Sensitivity Scale Factor** | $16,384\;\text{LSB}/g$ | $131.0\;\text{LSB}/(^\circ/\text{s})$ |
+| **Output Units (Scaled API)** | $g$ ($1\,g \approx 9.80665\;\text{m/s}^2$) | Degrees per second ($\text{dps}$) |
+| **I2C Bus Interface** | 7-bit address `0x68` (`AD0 = GND`), Fast-Mode up to $400\;\text{kHz}$ |
 
 ---
 
