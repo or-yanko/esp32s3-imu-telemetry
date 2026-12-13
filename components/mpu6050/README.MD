@@ -67,11 +67,14 @@ typedef struct {
 
 Add `mpu6050` to the `REQUIRES` list in your component's `CMakeLists.txt` (for example, `main/CMakeLists.txt`):
 
-```cmake
-idf_component_register(SRCS "main.c"
-                       INCLUDE_DIRS "."
-                       REQUIRES protocol ring_buffer mpu6050)
-```
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| **`mpu6050_init`** | `esp_err_t mpu6050_init(mpu6050_handle_t *imu, int sda_gpio, int scl_gpio)` | Initializes the I2C master bus, verifies sensor presence (`WHO_AM_I`), wakes the device from sleep mode, and configures $\pm 2\,g$ / $\pm 250\,^\circ/\text{s}$ ranges. |
+| **`mpu6050_calibrate`** | `esp_err_t mpu6050_calibrate(mpu6050_handle_t *imu, uint16_t samples)` | Collects `samples` consecutive readings (e.g., `200`) to compute and store stationary zero-offset biases inside `imu`. |
+| **`mpu6050_read_raw`** | `esp_err_t mpu6050_read_raw(mpu6050_handle_t *imu, mpu6050_raw_data_t *data)` | Performs a single 14-byte burst read across accelerometer, temperature, and gyroscope registers, returning uncalibrated `int16_t` counts. |
+| **`mpu6050_read_calibrated`** | `esp_err_t mpu6050_read_calibrated(mpu6050_handle_t *imu, mpu6050_raw_data_t *data)` | Reads raw registers and subtracts stored calibration offsets in integer arithmetic. |
+| **`mpu6050_read`** | `esp_err_t mpu6050_read(mpu6050_handle_t *imu, mpu6050_data_t *data)` | Reads calibrated values and scales them by $1/16384$ ($g$) and $1/131$ ($\text{dps}$). |
+| **`mpu6050_deinit`** | `esp_err_t mpu6050_deinit(mpu6050_handle_t *imu)` | Releases I2C driver resources associated with the handle. |
 
 ---
 
