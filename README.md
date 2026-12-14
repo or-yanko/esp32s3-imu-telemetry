@@ -13,17 +13,19 @@
 
 </div>
 
-## Table of Contents
+---
 
-- [Project Goals & Philosophy](#project-goals--philosophy)
-- [System Architecture](#system-architecture)
-- [Repository Structure](#repository-structure)
-- [Key Technical Highlights](#key-technical-highlights)
-- [Hardware & Wiring](#hardware--wiring)
-- [Sensor Configuration & Register Summary](#sensor-configuration--register-summary)
-- [Getting Started](#getting-started)
-- [Sample Serial Output](#sample-serial-output)
-- [Roadmap](#roadmap)
+## 📋 Table of Contents
+- [🎯 Engineering Overview](#-engineering-overview)
+- [🏗️ System Architecture & RTOS Design](#-system-architecture--rtos-design)
+- [📊 Bandwidth & Timing Budget Analysis](#-bandwidth--timing-budget-analysis)
+- [📦 Binary Protocol Specification (20-Byte Frame)](#-binary-protocol-specification-20-byte-frame)
+- [🧮 Sensor Physics & Calibration Math](#-sensor-physics--calibration-math)
+- [🛡️ Edge-Case Handling & Fault Tolerance](#-edge-case-handling--fault-tolerance)
+- [🔌 Hardware Wiring & Pinout](#-hardware-wiring--pinout)
+- [📂 Repository Structure](#-repository-structure)
+- [🚀 Build, Flash & Execution Guide](#-build-flash--execution-guide)
+- [🔮 Future Roadmap](#-future-roadmap)
 
 ---
 
