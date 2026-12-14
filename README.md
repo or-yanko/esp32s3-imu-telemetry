@@ -9,7 +9,9 @@
 [![Python](https://img.shields.io/badge/Host%20Parser-Python%203.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
----
+*A high-reliability, low-latency embedded telemetry system engineered with strict real-time scheduling, static memory allocation, mutex-synchronized lock-free-style ring buffering, and hardware-agnostic binary framing.*
+
+</div>
 
 ## Table of Contents
 
