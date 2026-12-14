@@ -1,9 +1,7 @@
 <div align="center">
 
-![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.x-E7352C?style=flat-square&logo=espressif&logoColor=white)
-![Target](https://img.shields.io/badge/Target-ESP32--S3-007ACC?style=flat-square)
-![Language](https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c&logoColor=black)
-![RTOS](https://img.shields.io/badge/RTOS-FreeRTOS-2E7D32?style=flat-square)
+# ⚡ ESP32 Real-Time IMU Binary Telemetry Engine
+### Deterministic 200Hz 6-Axis Data Acquisition & Zero-Allocation UART Streaming Pipeline
 
 A modular, register-level embedded telemetry system for the **ESP32-S3**, built from scratch using **ESP-IDF (v5+)** with zero third-party sensor or buffering libraries. The firmware samples 6-axis inertial data from an **MPU-6050 / MPU-6500** IMU over I2C, decouples acquisition from transmission via a custom circular buffer, and streams structured binary packets to a host machine.
 
