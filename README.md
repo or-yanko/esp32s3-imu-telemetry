@@ -33,9 +33,7 @@
 
 In high-frequency robotics, flight controllers, and vibration analysis systems, standard text-based telemetry (`printf` / JSON / CSV) introduces severe bottlenecks: high CPU overhead for string formatting, bloated payload sizes, and non-deterministic UART transmission delays.
 
-- **Direct Hardware Control:** Full understanding of I2C transactions, register maps, bit-field configuration, and Big-Endian binary reconstruction.
-- **Deterministic Real-Time Pipeline:** Separating time-critical sensor sampling (`200 Hz`) from slower serial I/O using a Producer-Consumer architecture on FreeRTOS.
-- **Modular CMake Architecture:** Clean separation of concerns using independent ESP-IDF components (`mpu6050`, `ring_buffer`, `protocol`) with explicit dependency management.
+This project solves these challenges by implementing an end-to-end **binary telemetry pipeline** on the **ESP32** interfacing with an **MPU-6050** 6-axis Inertial Measurement Unit (IMU). By decoupling sensor acquisition from serial transmission via a statically allocated **FreeRTOS Producer-Consumer** architecture, the system guarantees jitter-free **200 Hz** sampling with **0% packet loss** and hardware-grade **CRC-16-CCITT** data integrity verification.
 
 ---
 
