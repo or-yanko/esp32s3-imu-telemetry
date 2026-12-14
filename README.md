@@ -90,28 +90,42 @@ The firmware is built around a strict **Producer-Consumer concurrency model** ru
 
 ## 📊 Bandwidth & Timing Budget Analysis
 
-```text
-.
-├── CMakeLists.txt                  # Top-level ESP-IDF project configuration
-├── README.md                       # Main project documentation
-├── main/
-│   ├── CMakeLists.txt              # Component registration & explicit REQUIRES
-│   └── main.c                      # Application entry point & FreeRTOS tasks
-└── components/
-    ├── mpu6050/                    # Custom register-level I2C IMU driver
-    │   ├── CMakeLists.txt
-    │   ├── mpu6050.h               # Public API, handles, data structs & constants
-    │   ├── mpu6050.c               # I2C bus init, burst read, bitwise parsing
-    │   └── README.md               # Driver-specific technical documentation
-    ├── ring_buffer/                # Circular buffer for producer-consumer decoupling
-    │   ├── CMakeLists.txt
-    │   ├── ring_buffer.h
-    │   └── ring_buffer.c
-    └── protocol/                   # Binary packet framing & serialization layer
-        ├── CMakeLists.txt
-        ├── protocol.h
-        └── protocol.c
-```
+A critical requirement of real-time telemetry is proving mathematically that the transport layer can sustain the generation rate without buffer overflow:
+
+* **Frame Size:** $20\text{ bytes} = 160\text{ bits}$
+* **UART Framing Overhead (8N1):** $1\text{ start bit} + 8\text{ data bits} + 1\text{ stop bit} = 10\text{ bits per byte}$
+* **Total Wire Bits per Packet:** $20\text{ bytes} \times 10\text{ bits/byte} = 200\text{ bits/packet}$
+* **Target Sampling Rate:** $200\text{ Hz}$ ($200\text{ packets/sec}$)
+* **Required Bitrate:**
+  $$\text{Bitrate}_{\text{req}} = 200\text{ packets/s} \times 200\text{ bits/packet} = 40,000\text{ bps} \text{ (40 kbps)}$$
+* **Channel Utilization at 115,200 Baud:**
+  $$\text{Utilization} = \frac{40,000}{115,200} \approx 34.72\%$$
+
+With **~65.3% headroom** remaining on the serial bus and a **64-packet ring buffer** capable of absorbing up to **$320\text{ ms}$** of host OS USB-polling stalls, the pipeline operates well within safe real-time margins.
+
+---
+
+## 📦 Binary Protocol Specification (20-Byte Frame)
+
+Each telemetry frame is packed using `__attribute__((packed))` to prevent compiler structure padding, ensuring an identical memory layout across the Xtensa/RISC-V ESP32 architecture and x86_64/ARM64 host machines (`<HI6hH` in Python `struct` notation).
+
+| Byte Offset | Size | C Data Type | Python Format | Field Name | Description & Encoding |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `0x00` | `2 B` | `uint16_t` | `H` | `header` | Fixed Start-of-Frame (SOF) sync word: `0xAA55` (`0x55 0xAA` Little-Endian) |
+| `0x02` | `4 B` | `uint32_t` | `I` | `timestamp_ms` | Monotonic uptime in milliseconds (`esp_timer_get_time() / 1000`) |
+| `0x06` | `2 B` | `int16_t` | `h` | `accel_x` | Bias-calibrated X-axis linear acceleration |
+| `0x08` | `2 B` | `int16_t` | `h` | `accel_y` | Bias-calibrated Y-axis linear acceleration |
+| `0x0A` | `2 B` | `int16_t` | `h` | `accel_z` | Bias-calibrated Z-axis linear acceleration |
+| `0x0C` | `2 B` | `int16_t` | `h` | `gyro_x` | Bias-calibrated X-axis angular velocity (Roll rate) |
+| `0x0E` | `2 B` | `int16_t` | `h` | `gyro_y` | Bias-calibrated Y-axis angular velocity (Pitch rate) |
+| `0x10` | `2 B` | `int16_t` | `h` | `gyro_z` | Bias-calibrated Z-axis angular velocity (Yaw rate) |
+| `0x12` | `2 B` | `uint16_t` | `H` | `crc` | **CRC-16-CCITT** checksum computed over bytes `0x00` through `0x11` |
+
+### Checksum Algorithm Parameters
+* **Standard:** CRC-16-CCITT (False)
+* **Polynomial:** $0x1021$ ($x^{16} + x^{12} + x^5 + 1$)
+* **Initial Value:** $0xFFFF$
+* **Input/Output Reflection:** None (`RefIn = False`, `RefOut = False`)
 
 ---
 
