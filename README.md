@@ -29,7 +29,7 @@
 
 ---
 
-## Project Goals & Philosophy
+## 🎯 Engineering Overview
 
 Rather than relying on high-level Arduino wrappers or pre-built sensor libraries, every core component in this repository is implemented from first principles directly against the hardware datasheets and ESP-IDF low-level drivers:
 
