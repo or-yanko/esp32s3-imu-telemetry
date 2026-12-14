@@ -159,11 +159,11 @@ $$\boldsymbol{\omega}_{\text{dps}} = \frac{\boldsymbol{\omega}_{\text{raw}}}{131
 
 | MPU-6050 Module Pin | ESP32 GPIO Pin | Electrical / Protocol Role |
 | :--- | :--- | :--- |
-| `VCC` | `3V3` | 3.3V power supply (do not connect 5V to logic lines) |
-| `GND` | `GND` | Common ground reference |
-| `SDA` | `GPIO 8` | I2C Data line (`400 kHz` Fast Mode, internal pull-up enabled) |
-| `SCL` | `GPIO 9` | I2C Clock line (`400 kHz` Fast Mode, internal pull-up enabled) |
-| `AD0` | `GND` / NC | Pulls I2C address to `0x68` (pulling high sets `0x69`) |
+| **VCC** | `3.3V` | Regulated 3.3V Logic Supply |
+| **GND** | `GND` | Common Ground Reference |
+| **SDA** | `GPIO 8` | I2C Bidirectional Serial Data (Internal/External Pull-up) |
+| **SCL** | `GPIO 9` | I2C Serial Clock (`400 kHz` Fast Mode) |
+| **AD0** | `GND` (Floating/Low) | Sets I2C Slave Address to `0x68` |
 
 > **Hardware Note:** Many off-the-shelf GY-521 boards laser-marked as `MPU-6050` house an **MPU-6500** die internally (`WHO_AM_I = 0x70`). Because the register map (`0x3B`–`0x48`, `0x6B`, `0x19`–`0x1C`) and sensitivity scales are identical, this driver transparently supports both chips.
 
