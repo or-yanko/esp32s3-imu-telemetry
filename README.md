@@ -220,16 +220,14 @@ Connect the MPU-6050 (GY-521 breakout board) to the ESP32-S3 over I2C:
 
 ---
 
-## Getting Started
+## 🚀 Build, Flash & Execution Guide
 
 ### Prerequisites
-- **ESP-IDF v5.0+** installed and exported in your shell environment.
-- **ESP32-S3** development board connected via USB.
-- **MPU-6050 / MPU-6500 (GY-521)** wired according to the table above.
+* **ESP-IDF v5.0+** installed and exported in your terminal environment.
+* **Python 3.10+** on the host machine.
 
-### Build, Flash & Monitor
-
-Run the following commands from the project root directory:
+### 1. Build & Flash Firmware
+Ensure the IMU sensor is resting **flat and stationary** prior to powering on or flashing, as the 200-sample calibration routine executes immediately on boot:
 
 ```bash
 # 1. Set the target chip (required once per clean build)
