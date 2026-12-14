@@ -80,6 +80,12 @@ The firmware is built around a strict **Producer-Consumer concurrency model** ru
                                                 └────────────────────────────────────────────────────────┘
 ```
 
+### Key Architectural Decisions
+1. **Priority Inversion Prevention:** The `sensor_producer_task` executes at **Priority 5**, preempting the `uart_consumer_task` (**Priority 4**). This ensures that blocking I/O on the UART peripheral never delays the exact $5\text{ ms}$ I2C sampling window.
+2. **Deterministic Scheduling (`vTaskDelayUntil`):** Unlike relative delays (`vTaskDelay`), `vTaskDelayUntil` tracks the exact wake-up tick count, compensating for I2C read execution time and preventing cumulative clock drift.
+3. **Zero Dynamic Memory Allocation:** The `RingBuffer` is statically allocated (`64 * 20 = 1,280 bytes`) in `.bss` memory. No `malloc()` or `free()` calls occur during runtime, completely eliminating heap fragmentation and non-deterministic allocation latency.
+4. **Silent Runtime Logs (`ESP_LOG_NONE`):** Immediately prior to spawning the streaming tasks, the ESP-IDF runtime logging subsystem is silenced (`esp_log_level_set("*", ESP_LOG_NONE)`), ensuring asynchronous system warnings never inject ASCII characters into the binary stream.
+
 ---
 
 ## Repository Structure
