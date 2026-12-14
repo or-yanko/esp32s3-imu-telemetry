@@ -134,9 +134,7 @@ Each telemetry frame is packed using `__attribute__((packed))` to prevent compil
 ### 1. Stationary Zero-Offset Calibration
 Upon boot, `mpu6050_calibrate()` samples the stationary sensor $N = 200$ times to compute the static DC bias vector $\mathbf{b} = [b_{ax}, b_{ay}, b_{az}, b_{gx}, b_{gy}, b_{gz}]^T$. Assuming the sensor rests flat on the $XY$-plane, gravity ($+1g \approx 16384\text{ LSB}$) is preserved along the $Z$-axis while orthogonal offsets are nulled:
 
-### 2. Circular Buffering (`components/ring_buffer`)
-- Decouples the high-priority `200 Hz` IMU sampling loop from UART/USB transmission jitter.
-- Prevents dropped frames during bursty serial writes without dynamic heap allocations (`malloc`/`free`) in the hot path.
+$$b_{a,\{x,y\}} = \frac{1}{N}\sum_{k=1}^{N} a_{\{x,y\}}[k], \quad b_{az} = \left(\frac{1}{N}\sum_{k=1}^{N} a_z[k]\right) - 16384$$
 
 ### 3. Binary Telemetry Framing (`components/protocol`)
 - Replaces slow ASCII `printf` formatting with compact, structured binary packets for deterministic bandwidth usage and reliable host-side parsing.
