@@ -1,4 +1,4 @@
-# ESP32-S3 Real-Time IMU Telemetry System
+<div align="center">
 
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.x-E7352C?style=flat-square&logo=espressif&logoColor=white)
 ![Target](https://img.shields.io/badge/Target-ESP32--S3-007ACC?style=flat-square)
