@@ -254,6 +254,7 @@ python3 telemetry_reader.py /dev/ttyUSB0          # Linux
 python3 telemetry_reader.py COM3                  # Windows
 ```
 
+### Expected Live Output
 ```text
 Connecting to /dev/cu.usbmodem1101 at 115200 baud...
 Rate: 200.0 Hz | Pkts:  14200 | CRC Err: 0 | Missed: 0 | ACC[g]: +0.00 -0.00 -1.00 | GYRO[dps]:   +0.0 -0.1 +0.0
