@@ -39,7 +39,9 @@ Rather than relying on high-level Arduino wrappers or pre-built sensor libraries
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture & RTOS Design
+
+The firmware is built around a strict **Producer-Consumer concurrency model** running on FreeRTOS configured with a **1000 Hz tick rate** ($1\text{ ms}$ kernel resolution).
 
 ```text
 ┌───────────────────┐     I2C Bus (400 kHz)     ┌────────────────────────────────────────────────────────┐
