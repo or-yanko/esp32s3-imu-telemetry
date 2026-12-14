@@ -242,28 +242,28 @@ idf.py build flash
 ### 2. Launch Host Telemetry Receiver
 Install the required serial library and execute the Python parser:
 
-## Sample Serial Output
+```bash
+pip install -r requirements.txt
+python3 telemetry_reader.py
+```
 
-When stationary, the vector magnitude of the accelerometer axes equals approximately $1g$ ($\sqrt{a_x^2 + a_y^2 + a_z^2} \approx 16384$):
+To specify a serial port explicitly:
+```bash
+python3 telemetry_reader.py /dev/cu.usbmodem1101   # macOS
+python3 telemetry_reader.py /dev/ttyUSB0          # Linux
+python3 telemetry_reader.py COM3                  # Windows
+```
 
 ```text
-I (288) MAIN: MPU-6050 ready
-ACC: -11588 -10240  -5176 | GYRO:   -738    236    -40
-ACC: -11636 -10208  -5088 | GYRO:   -755    246    -44
-ACC: -11708 -10276  -5116 | GYRO:   -749    241    -42
+Connecting to /dev/cu.usbmodem1101 at 115200 baud...
+Rate: 200.0 Hz | Pkts:  14200 | CRC Err: 0 | Missed: 0 | ACC[g]: +0.00 -0.00 -1.00 | GYRO[dps]:   +0.0 -0.1 +0.0
 ```
 
 ---
 
-## Roadmap
+## 🔮 Future Roadmap
 
-- [x] Modular `ring_buffer` and `protocol` ESP-IDF components
-- [x] Custom register-level `mpu6050` I2C driver (`init`, `read_raw`, 14-byte burst read)
-- [x] Dual-chip `WHO_AM_I` support (`0x68` MPU-6050 & `0x70` MPU-6500)
-- [x] Live hardware verification on ESP32-S3
-- [ ] Startup zero-rate offset calibration (`mpu6050_calibrate`)
-- [ ] Physical unit conversion ($g$ and $\text{deg/s}$)
-- [ ] Resource cleanup API (`mpu6050_deinit`)
-- [ ] Deterministic `200 Hz` FreeRTOS Producer task feeding `ring_buffer`
-- [ ] Consumer task framing and streaming binary packets via `protocol`
-- [ ] Host-side Python receiver for real-time plotting and CSV logging
+- [ ] **On-Chip Sensor Fusion:** Implement a Madgwick or Complementary Filter on the ESP32 to compute real-time Roll, Pitch, and Yaw quaternions/Euler angles.
+- [ ] **Binary Data Logger & Real-Time Plotter:** Extend `telemetry_reader.py` with asynchronous CSV/Parquet disk logging and live `pyqtgraph` 6-axis waveform visualization.
+- [ ] **Bidirectional Command Protocol:** Implement a host-to-device binary command frame (`0x55AA`) to trigger on-demand recalibration or dynamically adjust sampling rates (`100 Hz` – `1000 Hz`) without resetting the MCU.
+- [ ] **DMA-Driven UART Transfers:** Migrate `stdout` writes to `uart_write_bytes()` backed by hardware DMA ring buffers to reduce CPU utilization even further.
