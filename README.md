@@ -136,8 +136,22 @@ Upon boot, `mpu6050_calibrate()` samples the stationary sensor $N = 200$ times t
 
 $$b_{a,\{x,y\}} = \frac{1}{N}\sum_{k=1}^{N} a_{\{x,y\}}[k], \quad b_{az} = \left(\frac{1}{N}\sum_{k=1}^{N} a_z[k]\right) - 16384$$
 
-### 3. Binary Telemetry Framing (`components/protocol`)
-- Replaces slow ASCII `printf` formatting with compact, structured binary packets for deterministic bandwidth usage and reliable host-side parsing.
+$$b_{g,\{x,y,z\}} = \frac{1}{N}\sum_{k=1}^{N} g_{\{x,y,z\}}[k]$$
+
+### 2. Physical Unit Conversion (Host Side)
+Raw 16-bit signed integers are transmitted over the wire to save bandwidth and CPU cycles on the MCU, and converted to SI/engineering units on the host:
+
+$$\mathbf{a}_{\text{g}} = \frac{\mathbf{a}_{\text{raw}}}{16384.0}\text{ [g]} \quad (\pm 2g \text{ Full-Scale Range})$$
+
+$$\boldsymbol{\omega}_{\text{dps}} = \frac{\boldsymbol{\omega}_{\text{raw}}}{131.0}\text{ [}^\circ\text{/s]} \quad (\pm 250^\circ\text{/s Full-Scale Range})$$
+
+---
+
+## 🛡️ Edge-Case Handling & Fault Tolerance
+
+* **UART `0x0A` Byte Corruption Prevention:** By default, ESP-IDF's VFS console driver translates every newline byte (`0x0A`) into CRLF (`0x0D 0x0A`), which corrupts binary frames whenever a sensor reading or CRC contains the byte `0x0A`. This project explicitly configures `CONFIG_LIBC_STDOUT_LINE_ENDING_LF=y` to guarantee bit-transparent binary transmission.
+* **False-Header Resynchronization:** If the host receiver connects mid-stream or encounters a payload sequence matching `0x55 0xAA`, the sliding-window parser validates the trailing CRC-16. Upon CRC mismatch, it discards only **1 byte** (`del rx_buf[:1]`) rather than flushing the entire buffer, achieving sub-millisecond stream lock without losing subsequent valid frames.
+* **Timestamp Continuity Watchdog:** The Python parser inspects `timestamp_ms` deltas between consecutive valid frames ($\Delta t = t_n - t_{n-1}$). Any gap exceeding $8\text{ ms}$ is flagged and accumulated in the `Missed` counter, providing immediate visibility into USB/UART scheduling drops.
 
 ---
 
