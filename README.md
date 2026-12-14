@@ -129,7 +129,7 @@ Each telemetry frame is packed using `__attribute__((packed))` to prevent compil
 
 ---
 
-## Key Technical Highlights
+## 🧮 Sensor Physics & Calibration Math
 
 ### 1. Custom Register-Level I2C Driver (`components/mpu6050`)
 - Built on the modern ESP-IDF v5 `driver/i2c_master.h` API (`i2c_new_master_bus`, `i2c_master_transmit_receive`).
