@@ -131,11 +131,8 @@ Each telemetry frame is packed using `__attribute__((packed))` to prevent compil
 
 ## 🧮 Sensor Physics & Calibration Math
 
-### 1. Custom Register-Level I2C Driver (`components/mpu6050`)
-- Built on the modern ESP-IDF v5 `driver/i2c_master.h` API (`i2c_new_master_bus`, `i2c_master_transmit_receive`).
-- **Dual-Silicon Verification:** Reads the `WHO_AM_I` (`0x75`) register at boot and validates both genuine **MPU-6050 (`0x68`)** and **MPU-6500 (`0x70`)** silicon commonly found on GY-521 modules.
-- **14-Byte Burst Read (`0x3B`–`0x48`):** Fetches all 3 accelerometer axes, internal temperature (skipped to avoid I2C restart overhead), and 3 gyroscope axes in a single atomic transaction, guaranteeing sample coherency across all 6 axes.
-- **Bitwise Reconstruction:** Reassembles Big-Endian sensor registers into signed 16-bit two's complement integers (`int16_t`) via `(raw[high] << 8) | raw[low]`.
+### 1. Stationary Zero-Offset Calibration
+Upon boot, `mpu6050_calibrate()` samples the stationary sensor $N = 200$ times to compute the static DC bias vector $\mathbf{b} = [b_{ax}, b_{ay}, b_{az}, b_{gx}, b_{gy}, b_{gz}]^T$. Assuming the sensor rests flat on the $XY$-plane, gravity ($+1g \approx 16384\text{ LSB}$) is preserved along the $Z$-axis while orthogonal offsets are nulled:
 
 ### 2. Circular Buffering (`components/ring_buffer`)
 - Decouples the high-priority `200 Hz` IMU sampling loop from UART/USB transmission jitter.
