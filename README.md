@@ -230,16 +230,17 @@ Connect the MPU-6050 (GY-521 breakout board) to the ESP32-S3 over I2C:
 Ensure the IMU sensor is resting **flat and stationary** prior to powering on or flashing, as the 200-sample calibration routine executes immediately on boot:
 
 ```bash
-# 1. Set the target chip (required once per clean build)
-idf.py set-target esp32s3
+# Load ESP-IDF environment (macOS/Linux example)
+source ~/esp/esp-idf/export.sh
 
-# 2. Compile, flash to the board, and open the serial monitor
-idf.py build flash monitor
+# Compile and flash firmware to ESP32
+idf.py build flash
 ```
 
-Press `Ctrl + ]` to exit the serial monitor.
+*(Note: Do not use `idf.py monitor` during normal operation, as it attempts to decode raw binary `0xAA55` packets as UTF-8 text).*
 
----
+### 2. Launch Host Telemetry Receiver
+Install the required serial library and execute the Python parser:
 
 ## Sample Serial Output
 
