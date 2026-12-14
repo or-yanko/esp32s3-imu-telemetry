@@ -3,7 +3,11 @@
 # ⚡ ESP32 Real-Time IMU Binary Telemetry Engine
 ### Deterministic 200Hz 6-Axis Data Acquisition & Zero-Allocation UART Streaming Pipeline
 
-A modular, register-level embedded telemetry system for the **ESP32-S3**, built from scratch using **ESP-IDF (v5+)** with zero third-party sensor or buffering libraries. The firmware samples 6-axis inertial data from an **MPU-6050 / MPU-6500** IMU over I2C, decouples acquisition from transmission via a custom circular buffer, and streams structured binary packets to a host machine.
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.x-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](https://docs.espressif.com/projects/esp-idf/)
+[![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS%20(1000Hz)-00979D?style=for-the-badge&logo=freertos&logoColor=white)](https://www.freertos.org/)
+[![C11](https://img.shields.io/badge/Firmware-C11%20Embedded-00599C?style=for-the-badge&logo=c&logoColor=white)](https://en.wikipedia.org/wiki/C11_(C_standard_revision))
+[![Python](https://img.shields.io/badge/Host%20Parser-Python%203.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 ---
 
