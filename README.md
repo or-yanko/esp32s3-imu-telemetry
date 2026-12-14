@@ -195,16 +195,28 @@ esp32-mpu6050-telemetry/
 
 ---
 
-## Sensor Configuration & Register Summary
+## Hardware Setup & Wiring
 
-| Register | Address | Value / Setting | Description |
+Connect the MPU-6050 (GY-521 breakout board) to the ESP32-S3 over I2C:
+
+| ESP32-S3 Pin | MPU-6050 Pin | Function | Notes |
 | :--- | :--- | :--- | :--- |
-| `PWR_MGMT_1` | `0x6B` | `0x00` | Wakes the sensor from default sleep mode |
-| `SMPLRT_DIV` | `0x19` | `200 Hz` target | Configures internal sample rate divider |
-| `GYRO_CONFIG` | `0x1B` | $\pm 250^\circ/\text{s}$ | Sensitivity: $131\text{ LSB}/(^\circ/\text{s})$ |
-| `ACCEL_CONFIG` | `0x1C` | $\pm 2g$ | Sensitivity: $16384\text{ LSB}/g$ |
-| `ACCEL_XOUT_H` | `0x3B` | Burst Read (14B) | Start address for 6-axis raw data acquisition |
-| `WHO_AM_I` | `0x75` | `0x68` / `0x70` | Read-only silicon ID verification |
+| **3V3** | **VCC** | Power Supply | 3.3V logic level (do not connect to 5V) |
+| **GND** | **GND** | Common Ground | Shared ground reference |
+| **GPIO 8** | **SDA** | I2C Data | Defined by `SDA_GPIO` in `main.c` |
+| **GPIO 9** | **SCL** | I2C Clock | Defined by `SCL_GPIO` in `main.c` |
+| **GND** *(optional)* | **AD0** | I2C Address Select | Low = `0x68` (default on GY-521 via pull-down) |
+
+```text
+  ESP32-S3                 MPU-6050 (GY-521)
+ +---------+              +-----------------+
+ |     3V3 |------------->| VCC             |
+ |     GND |------------->| GND             |
+ |  GPIO 8 |<------------>| SDA             |
+ |  GPIO 9 |------------->| SCL             |
+ |         |     GND ---->| AD0 (Addr 0x68) |
+ +---------+              +-----------------+
+```
 
 ---
 
