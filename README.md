@@ -31,7 +31,7 @@
 
 ## 🎯 Engineering Overview
 
-Rather than relying on high-level Arduino wrappers or pre-built sensor libraries, every core component in this repository is implemented from first principles directly against the hardware datasheets and ESP-IDF low-level drivers:
+In high-frequency robotics, flight controllers, and vibration analysis systems, standard text-based telemetry (`printf` / JSON / CSV) introduces severe bottlenecks: high CPU overhead for string formatting, bloated payload sizes, and non-deterministic UART transmission delays.
 
 - **Direct Hardware Control:** Full understanding of I2C transactions, register maps, bit-field configuration, and Big-Endian binary reconstruction.
 - **Deterministic Real-Time Pipeline:** Separating time-critical sensor sampling (`200 Hz`) from slower serial I/O using a Producer-Consumer architecture on FreeRTOS.
