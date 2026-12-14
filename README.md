@@ -88,7 +88,7 @@ The firmware is built around a strict **Producer-Consumer concurrency model** ru
 
 ---
 
-## Repository Structure
+## 📊 Bandwidth & Timing Budget Analysis
 
 ```text
 .
