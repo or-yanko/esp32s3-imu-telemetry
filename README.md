@@ -155,9 +155,9 @@ $$\boldsymbol{\omega}_{\text{dps}} = \frac{\boldsymbol{\omega}_{\text{raw}}}{131
 
 ---
 
-## Hardware & Wiring
+## 🔌 Hardware Wiring & Pinout
 
-| GY-521 Module Pin | ESP32-S3 Pin | Function / Notes |
+| MPU-6050 Module Pin | ESP32 GPIO Pin | Electrical / Protocol Role |
 | :--- | :--- | :--- |
 | `VCC` | `3V3` | 3.3V power supply (do not connect 5V to logic lines) |
 | `GND` | `GND` | Common ground reference |
