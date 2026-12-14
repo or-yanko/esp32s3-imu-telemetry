@@ -42,22 +42,42 @@ Rather than relying on high-level Arduino wrappers or pre-built sensor libraries
 ## System Architecture
 
 ```text
-+-----------------------+       I2C (400 kHz, 14-byte Burst Read)
-|  MPU-6050 / MPU-6500  | -------------------------------------------+
-|   (6-Axis IMU, 0x68)  |                                            |
-+-----------------------+                                            v
-                                                          +---------------------+
-                                                          |   mpu6050 Driver    |
-                                                          | (Register-Level C)  |
-                                                          +----------+----------+
-                                                                     |
-                                                              Raw 6-Axis Sample
-                                                                 (200 Hz)
-                                                                     v
-+-----------------------+      Binary Frames       +----------------------------+
-|     Host Machine      | <--- (UART / USB) ------ |   protocol + ring_buffer   |
-|  (Logger / Plotter)   |                          | (Decoupled TX & Framing)   |
-+-----------------------+                          +----------------------------+
+┌───────────────────┐     I2C Bus (400 kHz)     ┌────────────────────────────────────────────────────────┐
+│   MPU-6050 IMU    │ ────────────────────────► │                 ESP32 Microcontroller                  │
+│ (Accel + Gyro)    │   14-Byte Burst Read      │                                                        │
+└───────────────────┘                           │  ┌──────────────────────────────────────────────────┐  │
+                                                │  │  PRODUCER TASK: sensor_producer_task             │  │
+                                                │  │  • Priority: 5 (High) | Cadence: 200 Hz (5 ms)   │  │
+                                                │  │  • Timing: vTaskDelayUntil() (Zero-Drift)        │  │
+                                                │  │  • Action: Read -> Bias Sub -> Pack -> CRC-16    │  │
+                                                │  └────────────────────────┬─────────────────────────┘  │
+                                                │                           │ xSemaphoreTake(2ms)        │
+                                                │                           ▼                            │
+                                                │  ┌──────────────────────────────────────────────────┐  │
+                                                │  │  SHARED MEMORY: Static RingBuffer                │  │
+                                                │  │  • Capacity: 64 Frames (1,280 Bytes Static RAM)  │  │
+                                                │  │  • Zero malloc/free (Heap Fragmentation-Free)    │  │
+                                                │  └────────────────────────┬─────────────────────────┘  │
+                                                │                           │ xSemaphoreTake(5ms)        │
+                                                │                           ▼                            │
+                                                │  ┌──────────────────────────────────────────────────┐  │
+                                                │  │  CONSUMER TASK: uart_consumer_task               │  │
+                                                │  │  • Priority: 4 (Normal) | Event-Driven Drain     │  │
+                                                │  │  • Action: Pop Frame -> Raw stdout fwrite()      │  │
+                                                │  └────────────────────────┬─────────────────────────┘  │
+                                                └───────────────────────────┼────────────────────────────┘
+                                                                            │
+                                                                 UART / USB-CDC (Raw Binary)
+                                                                 115,200 Baud | 8N1 | LF Mode
+                                                                            │
+                                                                            ▼
+                                                ┌────────────────────────────────────────────────────────┐
+                                                │           HOST RECEIVER (telemetry_reader.py)          │
+                                                │  • Sliding-Window Byte Synchronizer (0xAA55)           │
+                                                │  • Real-Time CRC-16-CCITT Integrity Engine             │
+                                                │  • Timestamp Delta & Jitter Watchdog                   │
+                                                │  • Physical Unit Conversion & Live CLI Telemetry       │
+                                                └────────────────────────────────────────────────────────┘
 ```
 
 ---
