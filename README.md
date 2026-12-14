@@ -165,7 +165,33 @@ $$\boldsymbol{\omega}_{\text{dps}} = \frac{\boldsymbol{\omega}_{\text{raw}}}{131
 | **SCL** | `GPIO 9` | I2C Serial Clock (`400 kHz` Fast Mode) |
 | **AD0** | `GND` (Floating/Low) | Sets I2C Slave Address to `0x68` |
 
-> **Hardware Note:** Many off-the-shelf GY-521 boards laser-marked as `MPU-6050` house an **MPU-6500** die internally (`WHO_AM_I = 0x70`). Because the register map (`0x3B`–`0x48`, `0x6B`, `0x19`–`0x1C`) and sensitivity scales are identical, this driver transparently supports both chips.
+---
+
+## 📂 Repository Structure
+
+```text
+esp32-mpu6050-telemetry/
+├── components/
+│   ├── mpu6050/                  # Modular I2C IMU Driver Component
+│   │   ├── include/mpu6050.h     # Public API, register map & sensitivity constants
+│   │   ├── mpu6050.c             # Burst read, calibration & scale conversion logic
+│   │   └── CMakeLists.txt
+│   ├── protocol/                 # Binary Framing & Integrity Component
+│   │   ├── include/protocol.h    # Packed 20-byte TelemetryPacket struct definition
+│   │   ├── protocol.c            # Bitwise CRC-16-CCITT & packet serialization
+│   │   └── CMakeLists.txt
+│   └── ring_buffer/              # Thread-Safe Static Circular Buffer Component
+│       ├── include/ring_buffer.h # 64-slot ring buffer interface
+│       ├── ring_buffer.c         # O(1) push/pop operations with overflow protection
+│       └── CMakeLists.txt
+├── main/
+│   ├── main.c                    # FreeRTOS Producer-Consumer tasks & system init
+│   └── CMakeLists.txt            # Component dependency registration
+├── telemetry_reader.py           # Cross-platform Python serial parser & live monitor
+├── requirements.txt              # Host Python dependencies (pyserial)
+├── sdkconfig                     # Pre-configured 1000Hz RTOS tick & LF UART settings
+└── README.md                     # Technical documentation
+```
 
 ---
 
